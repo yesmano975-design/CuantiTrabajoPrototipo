@@ -1,0 +1,290 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --primary: #1B4332;
+    --primary-light: #2D6A4F;
+    --primary-ultra: #D8F3DC;
+    --accent: #FFD166;
+    --accent-dark: #F4A261;
+    --bg-main: #F8F9FA;
+    --bg-white: #FFFFFF;
+    --text-dark: #081C15;
+    --text-muted: #52796F;
+    --border: #E9ECEF;
+    --input-bg: #F4F5F7;
+    --shadow-sm: 0 2px 10px rgba(27, 67, 50, 0.05);
+    --shadow-md: 0 10px 30px rgba(27, 67, 50, 0.08);
+    --shadow-lg: 0 20px 40px rgba(27, 67, 50, 0.15);
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --transition: all 0.3s ease;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-main);
+    min-height: 100vh;
+    display: flex;
+    color: var(--text-dark);
+}
+
+/* ── Contenedor Dividido ── */
+.register-container {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+    /* Para registro, podemos poner la imagen a la derecha o izquierda. Dejémoslo a la izquierda para consistencia, o flex-direction row-reverse para variar */
+    flex-direction: row-reverse;
+}
+
+/* ── Panel Imagen (Hero) ── */
+.register-hero {
+    flex: 1;
+    position: relative;
+    background-color: var(--primary);
+    background-image: url('../img/agri_login_bg.png'); /* Reutilizamos la misma imagen premium */
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Centrado para el registro */
+    padding: 60px;
+    color: var(--bg-white);
+}
+
+/* Overlay */
+.register-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(8, 28, 21, 0.9) 0%, rgba(8, 28, 21, 0.5) 50%, rgba(8, 28, 21, 0.2) 100%);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 10;
+    max-width: 500px;
+}
+
+.hero-content h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 20px;
+}
+
+.hero-content h2 span {
+    color: var(--accent);
+}
+
+.hero-content p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* ── Panel Formulario ── */
+.register-form-wrapper {
+    width: 100%;
+    max-width: 550px; /* Un poco más ancho para el registro */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background: var(--bg-white);
+    box-shadow: 10px 0 30px rgba(0,0,0,0.05); /* Sombra hacia la derecha */
+    z-index: 5;
+    overflow-y: auto; /* Por si el formulario es muy largo */
+}
+
+.register-card {
+    width: 100%;
+    max-width: 420px;
+}
+
+/* ── Encabezado ── */
+.register-header {
+    margin-bottom: 32px;
+}
+
+.register-header h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+}
+
+.register-header p {
+    font-size: 1rem;
+    color: var(--text-muted);
+}
+
+/* ── Campos del formulario ── */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+}
+
+.input-wrap {
+    position: relative;
+}
+
+.input-wrap i {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    transition: var(--transition);
+}
+
+.input-wrap input, .input-wrap select {
+    width: 100%;
+    padding: 14px 16px 14px 48px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    font-family: 'Inter', sans-serif;
+    color: var(--text-dark);
+    outline: none;
+    transition: var(--transition);
+}
+
+.input-wrap.no-icon input {
+    padding-left: 16px;
+}
+
+.input-wrap input:focus, .input-wrap select:focus {
+    border-color: var(--primary);
+    background: var(--bg-white);
+    box-shadow: 0 0 0 4px var(--primary-ultra);
+}
+
+.input-wrap input:focus+i,
+.input-wrap input:not(:placeholder-shown)+i {
+    color: var(--primary);
+}
+
+.input-wrap input::placeholder {
+    color: #A0AEC0;
+}
+
+/* ── Botones ── */
+.btn-register {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    background: var(--primary);
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 16px;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 24px;
+    margin-bottom: 24px;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(27, 67, 50, 0.25);
+}
+
+.btn-register:hover {
+    background: var(--primary-light);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* ── Enlace al login ── */
+.login-link {
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    position: relative;
+    padding-top: 24px;
+}
+
+.login-link::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+}
+
+.login-link a {
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: none;
+    transition: var(--transition);
+    margin-left: 4px;
+}
+
+.login-link a:hover {
+    color: var(--primary-light);
+    text-decoration: underline;
+}
+
+/* ── Responsividad ── */
+@media (max-width: 900px) {
+    .register-container {
+        flex-direction: column;
+    }
+    
+    .register-hero {
+        display: none;
+    }
+    
+    .register-form-wrapper {
+        max-width: 100%;
+        padding: 24px;
+    }
+
+    body {
+        background: var(--bg-main);
+    }
+    
+    body::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle at 50% 50%, var(--primary-ultra) 0%, transparent 60%);
+        z-index: -1;
+        opacity: 0.6;
+    }
+
+    .register-card {
+        background: var(--bg-white);
+        padding: 40px 30px;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+    }
+}

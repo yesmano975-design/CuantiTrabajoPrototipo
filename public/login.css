@@ -1,0 +1,299 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --primary: #1B4332;
+    --primary-light: #2D6A4F;
+    --primary-ultra: #D8F3DC;
+    --accent: #FFD166;
+    --accent-dark: #F4A261;
+    --bg-main: #F8F9FA;
+    --bg-white: #FFFFFF;
+    --text-dark: #081C15;
+    --text-muted: #52796F;
+    --border: #E9ECEF;
+    --input-bg: #F4F5F7;
+    --shadow-sm: 0 2px 10px rgba(27, 67, 50, 0.05);
+    --shadow-md: 0 10px 30px rgba(27, 67, 50, 0.08);
+    --shadow-lg: 0 20px 40px rgba(27, 67, 50, 0.15);
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --transition: all 0.3s ease;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-main);
+    min-height: 100vh;
+    display: flex;
+    color: var(--text-dark);
+}
+
+/* ── Contenedor Dividido ── */
+.login-container {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* ── Panel Izquierdo (Imagen/Hero) ── */
+.login-hero {
+    flex: 1;
+    position: relative;
+    background-color: var(--primary);
+    background-image: url('../img/agri_login_bg.png');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 60px;
+    color: var(--bg-white);
+}
+
+/* Overlay para oscurecer un poco la imagen */
+.login-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(8, 28, 21, 0.9) 0%, rgba(8, 28, 21, 0.4) 50%, rgba(8, 28, 21, 0.1) 100%);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 10;
+    max-width: 500px;
+}
+
+.hero-content h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 20px;
+}
+
+.hero-content h2 span {
+    color: var(--accent);
+}
+
+.hero-content p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* ── Panel Derecho (Formulario) ── */
+.login-form-wrapper {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background: var(--bg-white);
+    box-shadow: -10px 0 30px rgba(0,0,0,0.05);
+    z-index: 5;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 400px;
+}
+
+/* ── Encabezado ── */
+.login-header {
+    margin-bottom: 40px;
+}
+
+.login-header h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+}
+
+.login-header p {
+    font-size: 1rem;
+    color: var(--text-muted);
+}
+
+/* ── Campos del formulario ── */
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 10px;
+}
+
+.input-wrap {
+    position: relative;
+}
+
+.input-wrap i {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    transition: var(--transition);
+}
+
+.input-wrap input {
+    width: 100%;
+    padding: 14px 16px 14px 48px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    font-family: 'Inter', sans-serif;
+    color: var(--text-dark);
+    outline: none;
+    transition: var(--transition);
+}
+
+.input-wrap input:focus {
+    border-color: var(--primary);
+    background: var(--bg-white);
+    box-shadow: 0 0 0 4px var(--primary-ultra);
+}
+
+.input-wrap input:focus+i,
+.input-wrap input:not(:placeholder-shown)+i {
+    color: var(--primary);
+}
+
+.input-wrap input::placeholder {
+    color: #A0AEC0;
+}
+
+/* ── Botones ── */
+.btn-ingresar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    background: var(--primary);
+    color: var(--bg-white);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    padding: 16px;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 16px;
+    margin-bottom: 24px;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(27, 67, 50, 0.2);
+}
+
+.btn-ingresar:hover {
+    background: var(--primary-light);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.btn-registro {
+    display: block;
+    width: 100%;
+    background: transparent;
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: center;
+    text-decoration: none;
+}
+
+.btn-registro-wrap {
+    text-align: center;
+    margin-top: 32px;
+    position: relative;
+}
+
+.btn-registro-wrap::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    margin-bottom: 32px;
+}
+
+.btn-registro-wrap span {
+    display: inline-block;
+    background: var(--bg-white);
+    padding: 0 16px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.btn-registro:hover {
+    background: var(--primary-ultra);
+    color: var(--primary);
+    border-color: var(--primary-light);
+}
+
+/* ── Responsividad ── */
+@media (max-width: 900px) {
+    .login-hero {
+        display: none;
+    }
+    
+    .login-form-wrapper {
+        max-width: 100%;
+        padding: 24px;
+    }
+
+    body {
+        /* Restaura el fondo radial original para móviles */
+        background: var(--bg-main);
+    }
+    
+    body::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle at 50% 50%, var(--primary-ultra) 0%, transparent 60%);
+        z-index: -1;
+        opacity: 0.6;
+    }
+
+    .login-card {
+        background: var(--bg-white);
+        padding: 40px 30px;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+    }
+}
