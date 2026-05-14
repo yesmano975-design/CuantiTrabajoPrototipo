@@ -1,120 +1,29 @@
 ﻿<?php
-session_start();
-if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
-    header("Location: ../usuarios/login.php");
+// ============================================================
+//  CuantiTrabajo — Vista: Dashboard Administrador
+//  Archivo: views/dashboard/admin.php
+//  NOTA: Renderizada por DashboardController.php
+//  Variables inyectadas por el controlador:
+//    $totalTrabajadores, $actividadesSemana, $actPendientes,
+//    $totalPagado, $montoPagosPend, $numPagosPend,
+//    $lotesActivos, $actRecientes, $distCargos,
+//    $totalParaPct, $pagosRecientes, $titulo
+// ============================================================
+
+if (!isset($totalTrabajadores)) {
+    header("Location: /CuantiTrabajoPrototipo/controllers/DashboardController.php");
     exit;
 }
-
-require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../../models/ActividadLaboral.php';
-require_once __DIR__ . '/../../models/Trabajador.php';
-require_once __DIR__ . '/../../models/Lote.php';
-require_once __DIR__ . '/../../models/Pago.php';
-
-$database = new Database();
-$db       = $database->conectar();
-
-// ── Metricas reales ───────────────────────────────────────────
-// Trabajadores activos
-$stmtTrab = $db->query("SELECT COUNT(*) FROM Trabajador WHERE estado = 'activo'");
-$totalTrabajadores = (int)$stmtTrab->fetchColumn();
-
-// Actividades ultimos 7 dias
-$hace7dias = date('Y-m-d', strtotime('-7 days'));
-$hoy       = date('Y-m-d');
-$stmtActSemana = $db->prepare(
-    "SELECT COUNT(*) FROM Actividad_Laboral WHERE fecha BETWEEN :desde AND :hoy"
-);
-$stmtActSemana->execute([':desde' => $hace7dias, ':hoy' => $hoy]);
-$actividadesSemana = (int)$stmtActSemana->fetchColumn();
-
-// Actividades pendientes de confirmacion
-$stmtPend = $db->query("SELECT COUNT(*) FROM Actividad_Laboral WHERE estadoConfirmacion = 'pendiente'");
-$actPendientes = (int)$stmtPend->fetchColumn();
-
-// Total pagado (pagos con estado pagado)
-$stmtPagado = $db->query("SELECT COALESCE(SUM(totalPago),0) FROM Pago WHERE estado = 'pagado'");
-$totalPagado = (float)$stmtPagado->fetchColumn();
-
-// Pagos pendientes — calculado directo desde actividades confirmadas sin pago generado
-$stmtPagosPend = $db->query("SELECT COUNT(*), COALESCE(SUM(totalPago),0) FROM Pago WHERE estado = 'pendiente'");
-$rowPagosPend   = $stmtPagosPend->fetch(PDO::FETCH_NUM);
-$numPagosPend   = (int)$rowPagosPend[0];
-$montoPagosPend = (float)$rowPagosPend[1];
-
-// Si no hay pagos generados, calcular desde actividades confirmadas
-if ($montoPagosPend == 0) {
-    $stmtMonto = $db->query(
-        "SELECT COALESCE(SUM(a.cantidad * v.valorUnitario * COALESCE(a.numeroPasada,1)),0)
-         FROM Actividad_Laboral a
-         LEFT JOIN ValorActividad v ON a.idValorActividad = v.idValorActividad
-         WHERE a.estadoConfirmacion = 'confirmado'"
-    );
-    $montoPagosPend = (float)$stmtMonto->fetchColumn();
-    $numPagosPend   = 0; // sin pagos formales aun
-}
-
-// Lotes activos (con actividades en los ultimos 7 dias)
-$stmtLotes = $db->prepare(
-    "SELECT COUNT(DISTINCT idLote) FROM Actividad_Laboral WHERE fecha BETWEEN :desde AND :hoy"
-);
-$stmtLotes->execute([':desde' => $hace7dias, ':hoy' => $hoy]);
-$lotesActivos = (int)$stmtLotes->fetchColumn();
-
-// Ultimas 5 actividades
-$stmtRecientes = $db->query(
-    "SELECT a.fecha, a.cantidad, a.estadoConfirmacion,
-            t.nombre AS nombreTrabajador, t.documento,
-            c.nombre AS nombreCargo,
-            l.nombre AS nombreLote, l.tamanoHectareas,
-            ta.nombre AS nombreTipo, ta.unidadMedida,
-            v.valorUnitario,
-            (a.cantidad * v.valorUnitario * COALESCE(a.numeroPasada,1)) AS subtotal
-     FROM Actividad_Laboral a
-     LEFT JOIN Trabajador t     ON a.idTrabajador    = t.idTrabajador
-     LEFT JOIN Cargo c          ON t.idCargo         = c.idCargo
-     LEFT JOIN Lote l           ON a.idLote          = l.idLote
-     LEFT JOIN ValorActividad v ON a.idValorActividad = v.idValorActividad
-     LEFT JOIN Tipo_Actividad ta ON v.idTipoActividad = ta.idTipoActividad
-     ORDER BY a.idActividadLaboral DESC
-     LIMIT 5"
-);
-$actRecientes = $stmtRecientes->fetchAll(PDO::FETCH_ASSOC);
-
-// Distribucion por cargo — solo activos
-$stmtCargos = $db->query(
-    "SELECT c.nombre,
-            COUNT(t.idTrabajador)                                          AS total,
-            SUM(CASE WHEN t.estado = 'activo' THEN 1 ELSE 0 END)          AS activos
-     FROM Trabajador t
-     LEFT JOIN Cargo c ON t.idCargo = c.idCargo
-     GROUP BY c.nombre
-     ORDER BY activos DESC"
-);
-$distCargos   = $stmtCargos->fetchAll(PDO::FETCH_ASSOC);
-$totalParaPct = max(1, array_sum(array_column($distCargos, 'activos')));
-
-// Pagos pendientes recientes
-$stmtPagosRec = $db->query(
-    "SELECT idPago, periodoInicio, periodoFin, totalPago, estado, fechaGeneracion
-     FROM Pago WHERE estado = 'pendiente'
-     ORDER BY fechaGeneracion DESC LIMIT 3"
-);
-$pagosRecientes = $stmtPagosRec->fetchAll(PDO::FETCH_ASSOC);
-
-$titulo = "Dashboard Administrador";
-require_once __DIR__ . '/../Layouts/header.php';
-require_once __DIR__ . '/../Layouts/sidebar.php';
 
 // Helper formato moneda
 function fmt($n) { return '$' . number_format($n, 0, ',', '.'); }
 
 // Iconos por cargo
 $iconosCargo = [
-    'Tractorista' => ['icon' => 'fa-tractor',        'color' => 'text-orange-500'],
-    'Abonador'    => ['icon' => 'fa-seedling',        'color' => 'text-green-600'],
-    'Fumigador'   => ['icon' => 'fa-spray-can',       'color' => 'text-blue-500'],
-    'Regador'     => ['icon' => 'fa-faucet-drip',     'color' => 'text-cyan-600'],
+    'Tractorista' => ['icon' => 'fa-tractor',    'color' => 'text-orange-500'],
+    'Abonador'    => ['icon' => 'fa-seedling',    'color' => 'text-green-600'],
+    'Fumigador'   => ['icon' => 'fa-spray-can',   'color' => 'text-blue-500'],
+    'Regador'     => ['icon' => 'fa-faucet-drip', 'color' => 'text-cyan-600'],
 ];
 $coloresBarra = ['bg-[#1B4332]','bg-[#2D6A4F]','bg-[#40916C]','bg-[#52B788]','bg-[#74C69D]'];
 ?>
@@ -123,17 +32,17 @@ $coloresBarra = ['bg-[#1B4332]','bg-[#2D6A4F]','bg-[#40916C]','bg-[#52B788]','bg
 <div class="topbar-banner flex justify-between items-center">
     <div>
         PANEL DE CONTROL ADMINISTRATIVO
-        <div class="text-sm font-normal text-[var(--primary-ultra)] mt-1" style="text-transform:none;font-family:'Inter',sans-serif;">
+        <div class="text-sm font-normal mt-1" style="text-transform:none;font-family:'Inter',sans-serif;color:rgba(255,255,255,0.75);">
             Gestion general de actividades laborales y pagos agricolas
         </div>
     </div>
     <div class="flex gap-3">
-        <a href="actividades.php"
+        <a href="/CuantiTrabajoPrototipo/controllers/ActividadController.php"
            class="btn-premium px-4 py-2 text-sm shadow-md flex items-center gap-2"
            style="font-family:'Inter',sans-serif;text-transform:none;letter-spacing:normal;">
             <i class="fas fa-plus"></i> Registrar Actividad
         </a>
-        <a href="pagos.php"
+        <a href="/CuantiTrabajoPrototipo/controllers/PagoController.php"
            class="px-4 py-2 text-sm shadow-md flex items-center gap-2 rounded-lg font-semibold"
            style="background:var(--accent);color:var(--bg-white);font-family:'Inter',sans-serif;text-transform:none;letter-spacing:normal;">
             <i class="fas fa-file-invoice-dollar"></i> Generar Pago
@@ -141,7 +50,8 @@ $coloresBarra = ['bg-[#1B4332]','bg-[#2D6A4F]','bg-[#40916C]','bg-[#52B788]','bg
     </div>
 </div>
 
-<!-- Tarjetas de metricas -->
+<div style="padding:32px;">
+<!-- Tarjetas de métricas -->
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
 
     <div class="premium-card stat-card">
@@ -192,14 +102,14 @@ $coloresBarra = ['bg-[#1B4332]','bg-[#2D6A4F]','bg-[#40916C]','bg-[#52B788]','bg
             <h3 class="text-lg font-bold text-[var(--text-dark)] flex items-center gap-2">
                 <i class="fas fa-clipboard-list text-[var(--primary)]"></i> Actividades Laborales Recientes
             </h3>
-            <a href="actividades.php" class="text-sm text-[var(--primary)] font-semibold hover:underline">Ver todas</a>
+            <a href="/CuantiTrabajoPrototipo/controllers/ActividadController.php" class="text-sm text-[var(--primary)] font-semibold hover:underline">Ver todas</a>
         </div>
 
         <?php if (empty($actRecientes)): ?>
         <div class="text-center py-10 text-slate-400">
             <i class="fas fa-clipboard-list text-4xl mb-3 block opacity-30"></i>
             <p>No hay actividades registradas aun.</p>
-            <a href="actividades.php" class="mt-3 inline-block btn-premium px-4 py-2 text-sm rounded-lg">Registrar primera actividad</a>
+            <a href="/CuantiTrabajoPrototipo/controllers/ActividadController.php" class="mt-3 inline-block btn-premium px-4 py-2 text-sm rounded-lg">Registrar primera actividad</a>
         </div>
         <?php else: ?>
         <div class="overflow-x-auto">
@@ -285,7 +195,7 @@ $coloresBarra = ['bg-[#1B4332]','bg-[#2D6A4F]','bg-[#40916C]','bg-[#52B788]','bg
                         <div class="text-xs text-slate-500">Generado <?= date('d/m/Y', strtotime($p['fechaGeneracion'])) ?></div>
                         <div class="font-bold text-[var(--text-dark)]"><?= fmt($p['totalPago']) ?></div>
                     </div>
-                    <a href="pagos.php" class="block w-full mt-3 py-1.5 bg-white border border-[var(--border)] rounded text-sm font-semibold text-center hover:bg-gray-50 transition">
+                    <a href="/CuantiTrabajoPrototipo/controllers/PagoController.php" class="block w-full mt-3 py-1.5 bg-white border border-[var(--border)] rounded text-sm font-semibold text-center hover:bg-gray-50 transition">
                         Ver Detalle
                     </a>
                 </div>
@@ -294,7 +204,7 @@ $coloresBarra = ['bg-[#1B4332]','bg-[#2D6A4F]','bg-[#40916C]','bg-[#52B788]','bg
             <?php endif; ?>
         </div>
 
-        <!-- Distribucion por cargo -->
+        <!-- Distribución por cargo -->
         <div class="premium-card p-6">
             <h3 class="text-lg font-bold text-[var(--text-dark)] mb-5 flex items-center gap-2">
                 <i class="fas fa-chart-pie text-[var(--primary)]"></i> Fuerza Laboral
@@ -306,7 +216,6 @@ $coloresBarra = ['bg-[#1B4332]','bg-[#2D6A4F]','bg-[#40916C]','bg-[#52B788]','bg
                 <?php foreach ($distCargos as $i => $c):
                     $activos = (int)$c['activos'];
                     $total   = (int)$c['total'];
-                    // Porcentaje = activos sobre el total de ESE cargo (no global)
                     $pct     = $total > 0 ? round(($activos / $total) * 100) : 0;
                     $color   = $coloresBarra[$i % count($coloresBarra)];
                 ?>
@@ -318,7 +227,6 @@ $coloresBarra = ['bg-[#1B4332]','bg-[#2D6A4F]','bg-[#40916C]','bg-[#52B788]','bg
                             <span class="text-slate-400 font-normal text-xs">/ <?= $total ?> total</span>
                         </span>
                     </div>
-                    <!-- Track gris = total, barra verde = activos -->
                     <div class="w-full bg-gray-100 rounded-full h-2.5 relative overflow-hidden">
                         <div class="<?= $color ?> h-2.5 rounded-full transition-all duration-500"
                              style="width:<?= $pct ?>%"></div>
@@ -333,4 +241,4 @@ $coloresBarra = ['bg-[#1B4332]','bg-[#2D6A4F]','bg-[#40916C]','bg-[#52B788]','bg
     </div>
 </div>
 
-<?php require_once __DIR__ . '/../Layouts/footer.php'; ?>
+</div><!-- /padding wrapper -->

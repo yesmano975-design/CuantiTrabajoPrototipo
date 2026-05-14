@@ -1,34 +1,17 @@
 ﻿<?php
-session_start();
-if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
-    header("Location: ../usuarios/login.php");
+// ============================================================
+//  CuantiTrabajo — Vista: Gestión de Pagos
+//  Archivo: views/dashboard/pagos.php
+//  NOTA: Renderizada por PagoController.php?accion=index
+//  Variables inyectadas: $semanas, $historial, $lunesActual,
+//  $sabadoActual, $resumenSemana, $detallesPorTrabajador,
+//  $yaGenerado, $titulo
+// ============================================================
+
+if (!isset($semanas)) {
+    header("Location: /CuantiTrabajoPrototipo/controllers/PagoController.php");
     exit;
 }
-
-require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../../models/Pago.php';
-require_once __DIR__ . '/../../models/ActividadLaboral.php';
-
-$database = new Database();
-$db       = $database->conectar();
-$model    = new Pago($db);
-$actModel = new ActividadLaboral($db);
-
-$semanas  = $model->obtenerSemanasConActividades();
-$historial = $model->obtenerHistorialPagos();
-
-// Semana seleccionada (por GET o la mas reciente)
-$lunesActual  = $_GET['lunes']  ?? ($semanas[0]['lunes']  ?? null);
-$sabadoActual = $_GET['sabado'] ?? ($semanas[0]['sabado'] ?? null);
-
-$resumenSemana = [];
-if ($lunesActual && $sabadoActual) {
-    $resumenSemana = $model->obtenerResumenSemana($lunesActual, $sabadoActual);
-}
-
-$titulo = "Gestion de Pagos";
-require_once __DIR__ . '/../Layouts/header.php';
-require_once __DIR__ . '/../Layouts/sidebar.php';
 ?>
 
 <?php if (isset($_SESSION['alert'])): ?>
@@ -45,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 <?php unset($_SESSION['alert']); endif; ?>
 
-<div class="space-y-8">
+<div class="space-y-8 page-top-padding">
 
     <!-- Selector de semana + boton generar -->
     <div class="premium-card p-6">
@@ -57,7 +40,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 <p class="text-sm text-slate-500">Selecciona una semana (Lunes a Sabado) para ver el resumen y generar el pago dominical.</p>
             </div>
             <?php if (!empty($semanas)): ?>
-            <form method="GET" action="" class="flex items-end gap-3">
+            <form method="GET" action="/CuantiTrabajoPrototipo/controllers/PagoController.php" class="flex items-end gap-3">
+                <input type="hidden" name="accion" value="index">
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Semana</label>
                     <select name="lunes" onchange="this.form.submit()"
@@ -79,7 +63,6 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
 
     <?php if (empty($semanas)): ?>
-    <!-- Sin actividades confirmadas -->
     <div class="premium-card p-12 text-center text-slate-400">
         <i class="fas fa-calendar-xmark text-5xl mb-4 block opacity-30"></i>
         <p class="text-lg font-semibold">No hay actividades confirmadas aun.</p>
@@ -88,11 +71,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     <?php else: ?>
 
-    <!-- Resumen de la semana seleccionada -->
-    <?php
-        $totalSemana = array_sum(array_column($resumenSemana, 'totalTrabajador'));
-        $yaGenerado  = $model->existePagoSemana($lunesActual, $sabadoActual);
-    ?>
+    <?php $totalSemana = array_sum(array_column($resumenSemana, 'totalTrabajador')); ?>
     <div class="premium-card p-6">
         <div class="flex items-center justify-between mb-6">
             <div>
@@ -110,7 +89,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <i class="fas fa-check-circle"></i> Pago generado
                 </span>
                 <?php else: ?>
-                <form action="../../controllers/PagoController.php?accion=generarPago" method="POST"
+                <form action="/CuantiTrabajoPrototipo/controllers/PagoController.php?accion=generarPago" method="POST"
                       onsubmit="return confirmarGenerar(event)">
                     <input type="hidden" name="lunes"  value="<?= htmlspecialchars($lunesActual) ?>">
                     <input type="hidden" name="sabado" value="<?= htmlspecialchars($sabadoActual) ?>">
@@ -126,7 +105,6 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="space-y-3">
             <?php foreach ($resumenSemana as $tr): ?>
             <div class="border border-[var(--border)] rounded-xl overflow-hidden">
-                <!-- Cabecera trabajador -->
                 <div class="flex items-center justify-between px-5 py-3 bg-slate-50 cursor-pointer hover:bg-[var(--primary-ultra)] transition"
                      onclick="toggleDetalle('det_<?= $tr['idTrabajador'] ?>')">
                     <div class="flex items-center gap-3">
@@ -145,13 +123,9 @@ document.addEventListener('DOMContentLoaded', function () {
                         <i class="fas fa-chevron-down text-slate-400 text-xs transition-transform" id="icon_<?= $tr['idTrabajador'] ?>"></i>
                     </div>
                 </div>
-                <!-- Detalle actividades (colapsable) -->
+                <!-- Detalle actividades (colapsable) — datos pre-cargados por el controlador -->
                 <div id="det_<?= $tr['idTrabajador'] ?>" class="hidden">
-                    <?php
-                        $detalles = $model->obtenerActividadesTrabajadorSemana(
-                            $tr['idTrabajador'], $lunesActual, $sabadoActual
-                        );
-                    ?>
+                    <?php $detalles = $detallesPorTrabajador[$tr['idTrabajador']] ?? []; ?>
                     <table class="w-full text-sm">
                         <thead>
                             <tr class="bg-white border-t border-[var(--border)]">
@@ -210,7 +184,6 @@ document.addEventListener('DOMContentLoaded', function () {
             <h3 class="text-xl font-bold text-[var(--text-dark)] font-['Outfit']">
                 Historial de <span class="text-[var(--primary)]">Pagos</span>
             </h3>
-            <!-- Filtros -->
             <div class="flex flex-wrap items-center gap-3">
                 <div class="flex items-center gap-2">
                     <label class="text-xs font-semibold text-slate-500 whitespace-nowrap">Desde</label>
@@ -237,7 +210,6 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
         </div>
 
-        <!-- Contador de resultados -->
         <p id="contadorResultados" class="text-xs text-slate-400 mb-3"></p>
 
         <div class="overflow-x-auto">
@@ -273,7 +245,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     </td>
                     <td class="p-4 text-center">
                         <?php if ($p['estado'] !== 'pagado'): ?>
-                        <a href="../../controllers/PagoController.php?accion=marcarPagado&id=<?= $p['idPago'] ?>"
+                        <a href="/CuantiTrabajoPrototipo/controllers/PagoController.php?accion=marcarPagado&id=<?= $p['idPago'] ?>"
                            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-green-600 text-white text-xs font-semibold hover:bg-green-700 transition shadow-sm"
                            onclick="return confirmarPagado(event, this, <?= $p['idPago'] ?>)">
                             <i class="fas fa-circle-check"></i> Validar Pago
@@ -309,7 +281,6 @@ document.addEventListener('DOMContentLoaded', function () {
         icon.style.transform = el.classList.contains('hidden') ? '' : 'rotate(180deg)';
     }
 
-    // Sincronizar sabado al cambiar semana
     document.querySelector('select[name="lunes"]')?.addEventListener('change', function () {
         const opt = this.options[this.selectedIndex];
         document.getElementById('sabadoHidden').value = opt.dataset.sabado;
@@ -333,6 +304,23 @@ document.addEventListener('DOMContentLoaded', function () {
         return false;
     }
 
+    function confirmarPagado(e, link, id) {
+        e.preventDefault();
+        Swal.fire({
+            icon: 'success',
+            title: 'Validar pago #' + id,
+            html: `<p class="text-slate-600">Al confirmar, este pago quedara registrado como <strong class="text-green-600">Pagado</strong> y no podra revertirse.</p>`,
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-circle-check mr-1"></i> Si, validar pago',
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: '#16a34a',
+            cancelButtonColor: '#64748b'
+        }).then(result => {
+            if (result.isConfirmed) window.location.href = link.href;
+        });
+        return false;
+    }
+
     function filtrarHistorial() {
         const desde  = document.getElementById('filtroDesde').value;
         const hasta  = document.getElementById('filtroHasta').value;
@@ -341,9 +329,8 @@ document.addEventListener('DOMContentLoaded', function () {
         let visibles = 0;
 
         filas.forEach(fila => {
-            const fecha      = fila.dataset.fecha;   // YYYY-MM-DD
+            const fecha      = fila.dataset.fecha;
             const estadoFila = fila.dataset.estado;
-
             const pasaDesde  = !desde || fecha >= desde;
             const pasaHasta  = !hasta || fecha <= hasta;
             const pasaEstado = !estado || estadoFila === estado;
@@ -368,21 +355,4 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('filtroEstado').value = '';
         filtrarHistorial();
     }
-        e.preventDefault();
-        Swal.fire({
-            icon: 'success',
-            title: 'Validar pago #' + id,
-            html: `<p class="text-slate-600">Al confirmar, este pago quedara registrado como <strong class="text-green-600">Pagado</strong> y no podra revertirse.</p>`,
-            showCancelButton: true,
-            confirmButtonText: '<i class="fas fa-circle-check mr-1"></i> Si, validar pago',
-            cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#16a34a',
-            cancelButtonColor: '#64748b'
-        }).then(result => {
-            if (result.isConfirmed) window.location.href = link.href;
-        });
-        return false;
-    }
 </script>
-
-<?php require_once __DIR__ . '/../Layouts/footer.php'; ?>

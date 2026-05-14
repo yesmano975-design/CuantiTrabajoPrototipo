@@ -18,8 +18,8 @@ unset($_SESSION['alert']);
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <!-- CSS de Registro -->
-    <link rel="stylesheet" href="../../public/registro.css?v=<?= time() ?>">
-    <link rel="stylesheet" href="../../public/darkmode.css">
+    <link rel="stylesheet" href="../../Styles/registro.css?v=1.0">
+    <link rel="stylesheet" href="../../Styles/darkmode.css">
 </head>
 <body>
 

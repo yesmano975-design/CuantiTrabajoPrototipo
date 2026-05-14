@@ -1,54 +1,23 @@
-<?php
+﻿<?php
 // ============================================================
-//  CuantiTrabajo — Vista: Gestión de Trabajadores
+//  CuantiTrabajo â€” Vista: Gestión de Trabajadores
 //  Archivo: views/dashboard/trabajadores.php
-//  Acceso: solo administrador
+//  NOTA: Esta vista es renderizada por TrabajadorController.php
+//  Las variables $trabajadores, $cargos y $titulo son
+//  inyectadas por el controlador (MVC puro).
 // ============================================================
 
-session_start();
-
-if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
-    header("Location: ../usuarios/login.php");
+// Protección directa: si alguien accede a esta vista sin pasar
+// por el controlador, redirigir.
+if (!isset($trabajadores) || !isset($cargos)) {
+    header("Location: /CuantiTrabajoPrototipo/controllers/TrabajadorController.php");
     exit;
 }
-
-require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../../models/Trabajador.php';
-
-$database        = new Database();
-$db              = $database->conectar();
-$trabajadorModel = new Trabajador($db);
-
-$trabajadores = $trabajadorModel->obtenerTodosConCargo();
-$cargos       = $trabajadorModel->obtenerCargos();
-
-// Si la tabla Cargo está vacía, insertar los 4 cargos base automáticamente
-if (empty($cargos)) {
-    $cargosBase = [
-        [1, 'Tractorista', 'Operador de maquinaria agrícola y tractores'],
-        [2, 'Abonador',    'Aplicación de abonos y fertilizantes en campo'],
-        [3, 'Fumigador',   'Aplicación de pesticidas y control fitosanitario'],
-        [4, 'Regador',     'Gestión y operación de sistemas de riego'],
-    ];
-    $stmtInsert = $db->prepare(
-        "INSERT IGNORE INTO Cargo (idCargo, nombre, descripcion) VALUES (?, ?, ?)"
-    );
-    foreach ($cargosBase as $c) {
-        $stmtInsert->execute($c);
-    }
-    // Volver a cargar tras el insert
-    $cargos = $trabajadorModel->obtenerCargos();
-}
-
-$titulo = "Gestión de Trabajadores";
-
-require_once __DIR__ . '/../Layouts/header.php';
-require_once __DIR__ . '/../Layouts/sidebar.php';
 ?>
 
-<div class="space-y-8">
+<div class="space-y-8 page-top-padding">
 
-    <!-- ── Tabla de Trabajadores ────────────────────────────── -->
+    <!-- â”€â”€ Tabla de Trabajadores â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
     <div class="premium-card p-6">
         <div class="flex items-center justify-between mb-6">
             <h2 class="text-2xl font-bold text-[var(--text-dark)] font-['Outfit']">
@@ -100,8 +69,8 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
                     <tr class="<?= $t['estado'] === 'inactivo' ? 'bg-red-50 opacity-70' : 'hover:bg-slate-50' ?> transition">
                         <td class="p-4 font-medium"><?= htmlspecialchars($t['nombre']) ?></td>
                         <td class="p-4 text-slate-500"><?= htmlspecialchars($t['documento']) ?></td>
-                        <td class="p-4 text-slate-500"><?= htmlspecialchars($t['telefono'] ?? '—') ?></td>
-                        <td class="p-4 text-slate-500"><?= htmlspecialchars($t['correo'] ?? '—') ?></td>
+                        <td class="p-4 text-slate-500"><?= htmlspecialchars($t['telefono'] ?? 'â€”') ?></td>
+                        <td class="p-4 text-slate-500"><?= htmlspecialchars($t['correo'] ?? 'â€”') ?></td>
                         <td class="p-4">
                             <?php
                                 $iconoCargo = [
@@ -131,14 +100,14 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
                                 <i class="fas fa-pen"></i>
                             </button>
                             <?php if ($t['estado'] === 'activo'): ?>
-                                <a href="../../controllers/TrabajadorController.php?accion=toggleEstado&id=<?= $t['idTrabajador'] ?>&estado=activo"
+                                <a href="/CuantiTrabajoPrototipo/controllers/TrabajadorController.php?accion=toggleEstado&id=<?= $t['idTrabajador'] ?>&estado=activo"
                                    class="px-3 py-1 rounded border text-red-600 border-red-300 hover:bg-red-50 transition"
                                    title="Desactivar"
                                    onclick="return confirmarToggle(event, this, '<?= htmlspecialchars(addslashes($t['nombre'])) ?>', false)">
                                     <i class="fas fa-ban"></i>
                                 </a>
                             <?php else: ?>
-                                <a href="../../controllers/TrabajadorController.php?accion=toggleEstado&id=<?= $t['idTrabajador'] ?>&estado=inactivo"
+                                <a href="/CuantiTrabajoPrototipo/controllers/TrabajadorController.php?accion=toggleEstado&id=<?= $t['idTrabajador'] ?>&estado=inactivo"
                                    class="px-3 py-1 rounded border text-green-600 border-green-300 hover:bg-green-50 transition"
                                    title="Activar"
                                    onclick="return confirmarToggle(event, this, '<?= htmlspecialchars(addslashes($t['nombre'])) ?>', true)">
@@ -162,7 +131,7 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
         </div>
     </div>
 
-    <!-- ── Resumen por cargo ─────────────────────────────────── -->
+    <!-- â”€â”€ Resumen por cargo â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
     <?php
         $resumen = [];
         foreach ($trabajadores as $t) {
@@ -202,7 +171,7 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
 </div>
 
 
-<!-- ── MODAL: Crear Trabajador ──────────────────────────────── -->
+<!-- â”€â”€ MODAL: Crear Trabajador â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
 <div id="modalCrear" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
     <div class="premium-card w-full max-w-lg overflow-hidden">
         <div class="flex justify-between items-center p-6 border-b border-[var(--border)] bg-[var(--primary)] text-white">
@@ -213,7 +182,7 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
                 <i class="fas fa-times text-xl"></i>
             </button>
         </div>
-        <form action="../../controllers/TrabajadorController.php?accion=crear" method="POST" class="p-6 space-y-4">
+        <form action="/CuantiTrabajoPrototipo/controllers/TrabajadorController.php?accion=crear" method="POST" class="p-6 space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="md:col-span-2">
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Nombre completo *</label>
@@ -262,7 +231,7 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
 </div>
 
 
-<!-- ── MODAL: Editar Trabajador ─────────────────────────────── -->
+<!-- â”€â”€ MODAL: Editar Trabajador â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
 <div id="modalEditar" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
     <div class="premium-card w-full max-w-lg overflow-hidden">
         <div class="flex justify-between items-center p-6 border-b border-[var(--border)] bg-[var(--primary)] text-white">
@@ -273,7 +242,7 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
                 <i class="fas fa-times text-xl"></i>
             </button>
         </div>
-        <form action="../../controllers/TrabajadorController.php?accion=editar" method="POST" class="p-6 space-y-4">
+        <form action="/CuantiTrabajoPrototipo/controllers/TrabajadorController.php?accion=editar" method="POST" class="p-6 space-y-4">
             <input type="hidden" name="idTrabajador" id="edit_idTrabajador">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="md:col-span-2">
@@ -374,5 +343,3 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
         });
     });
 </script>
-
-<?php require_once __DIR__ . '/../Layouts/footer.php'; ?>

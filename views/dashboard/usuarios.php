@@ -1,27 +1,16 @@
-<?php
-session_start();
-if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
-    header("Location: ../usuarios/login.php");
+﻿<?php
+// ============================================================
+//  CuantiTrabajo â€” Vista: Usuarios del Sistema
+//  Archivo: views/dashboard/usuarios.php
+//  NOTA: Renderizada por AdminUsuarioController.php?accion=index
+//  Variables inyectadas: $usuarios, $roles, $admins,
+//                        $secretarias, $activos, $titulo
+// ============================================================
+
+if (!isset($usuarios)) {
+    header("Location: /CuantiTrabajoPrototipo/controllers/AdminUsuarioController.php");
     exit;
 }
-
-require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../../models/Usuario.php';
-
-$database     = new Database();
-$db           = $database->conectar();
-$usuarioModel = new Usuario($db);
-$usuarios     = $usuarioModel->obtenerTodos();
-$roles        = $usuarioModel->obtenerRoles();
-
-// Separar por rol para las tarjetas
-$admins     = array_filter($usuarios, fn($u) => $u['nombreRol'] === 'administrador');
-$secretarias = array_filter($usuarios, fn($u) => $u['nombreRol'] === 'secretaria');
-$activos    = array_filter($usuarios, fn($u) => $u['estado'] === 'activo');
-
-$titulo = "Usuarios del Sistema";
-require_once __DIR__ . '/../Layouts/header.php';
-require_once __DIR__ . '/../Layouts/sidebar.php';
 ?>
 
 <?php if (isset($_SESSION['alert'])): ?>
@@ -38,7 +27,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 <?php unset($_SESSION['alert']); endif; ?>
 
-<div class="space-y-8">
+<div class="space-y-8 page-top-padding">
 
     <!-- Tarjetas resumen -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -79,7 +68,6 @@ document.addEventListener('DOMContentLoaded', function () {
             </button>
         </div>
 
-        <!-- Buscador -->
         <div class="mb-4 flex gap-3">
             <input type="text" id="buscador" placeholder="Buscar por nombre o correo..."
                 oninput="filtrarTabla()"
@@ -112,10 +100,10 @@ document.addEventListener('DOMContentLoaded', function () {
                         <div class="font-semibold text-slate-800"><?= htmlspecialchars($u['nombre']) ?><?= $u['apellido'] ? ' ' . htmlspecialchars($u['apellido']) : '' ?></div>
                     </td>
                     <td class="p-4 text-slate-500"><?= htmlspecialchars($u['email']) ?></td>
-                    <td class="p-4 text-slate-500"><?= htmlspecialchars($u['telefono'] ?? '—') ?></td>
+                    <td class="p-4 text-slate-500"><?= htmlspecialchars($u['telefono'] ?? 'â€”') ?></td>
                     <td class="p-4 text-center">
                         <?php
-                            $rolNombre = $u['nombreRol'] ?? '—';
+                            $rolNombre = $u['nombreRol'] ?? 'â€”';
                             $rolClass  = $rolNombre === 'administrador'
                                 ? 'bg-[var(--primary-ultra)] text-[var(--primary)]'
                                 : 'bg-blue-50 text-blue-700';
@@ -141,14 +129,14 @@ document.addEventListener('DOMContentLoaded', function () {
                             <i class="fas fa-pen"></i>
                         </button>
                         <?php if ($u['estado'] === 'activo'): ?>
-                            <a href="../../controllers/AdminUsuarioController.php?accion=toggleEstado&id=<?= $u['idUsuario'] ?>&estado=activo"
+                            <a href="/CuantiTrabajoPrototipo/controllers/AdminUsuarioController.php?accion=toggleEstado&id=<?= $u['idUsuario'] ?>&estado=activo"
                                class="px-3 py-1 rounded border text-red-600 border-red-300 hover:bg-red-50 transition"
                                title="Desactivar"
                                onclick="return confirm('Desactivar a <?= htmlspecialchars(addslashes($u['nombre'])) ?>?')">
                                 <i class="fas fa-ban"></i>
                             </a>
                         <?php else: ?>
-                            <a href="../../controllers/AdminUsuarioController.php?accion=toggleEstado&id=<?= $u['idUsuario'] ?>&estado=inactivo"
+                            <a href="/CuantiTrabajoPrototipo/controllers/AdminUsuarioController.php?accion=toggleEstado&id=<?= $u['idUsuario'] ?>&estado=inactivo"
                                class="px-3 py-1 rounded border text-green-600 border-green-300 hover:bg-green-50 transition"
                                title="Activar"
                                onclick="return confirm('Activar a <?= htmlspecialchars(addslashes($u['nombre'])) ?>?')">
@@ -182,7 +170,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <i class="fas fa-times text-xl"></i>
             </button>
         </div>
-        <form action="../../controllers/AdminUsuarioController.php?accion=crear" method="POST" class="p-6 space-y-4">
+        <form action="/CuantiTrabajoPrototipo/controllers/AdminUsuarioController.php?accion=crear" method="POST" class="p-6 space-y-4">
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Nombre *</label>
@@ -207,7 +195,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
             <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Contraseña *</label>
-                <input type="password" name="password" required placeholder="••••••••"
+                <input type="password" name="password" required placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                     class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--primary)] outline-none">
             </div>
             <div>
@@ -239,7 +227,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <i class="fas fa-times text-xl"></i>
             </button>
         </div>
-        <form action="../../controllers/AdminUsuarioController.php?accion=editar" method="POST" class="p-6 space-y-4">
+        <form action="/CuantiTrabajoPrototipo/controllers/AdminUsuarioController.php?accion=editar" method="POST" class="p-6 space-y-4">
             <input type="hidden" name="idUsuario" id="edit_idUsuario">
             <div class="grid grid-cols-2 gap-4">
                 <div>
@@ -265,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
             <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Nueva contraseña <span class="font-normal text-slate-400 text-xs">(opcional)</span></label>
-                <input type="password" name="password" placeholder="••••••••"
+                <input type="password" name="password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                     class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--primary)] outline-none">
             </div>
             <div>
@@ -317,5 +305,3 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 </script>
-
-<?php require_once __DIR__ . '/../Layouts/footer.php'; ?>

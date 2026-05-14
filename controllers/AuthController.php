@@ -1,9 +1,9 @@
-﻿<?php
+<?php
 // ============================================================
-//  CuantiTrabajo — Controlador de Autenticación
+//  CuantiTrabajo ? Controlador de Autenticaci�n
 //  Archivo: controllers/AuthController.php
-//  Descripción: Login y logout del sistema.
-//  Roles válidos: 'administrador', 'secretaria'
+//  Descripci�n: Login y logout del sistema.
+//  Roles v�lidos: 'administrador', 'secretaria'
 // ============================================================
 
 session_start();
@@ -19,21 +19,21 @@ class AuthController
     public function login()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header("Location: ../views/usuarios/login.php");
+            header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
             exit;
         }
 
         $email    = trim($_POST['email']    ?? '');
         $password = trim($_POST['password'] ?? '');
 
-        // Validar campos vacíos
+        // Validar campos vac�os
         if (empty($email) || empty($password)) {
             $_SESSION['alert'] = [
                 'icon'  => 'warning',
                 'title' => 'Campos incompletos',
-                'text'  => 'Debes ingresar correo y contraseña'
+                'text'  => 'Debes ingresar correo y contrase�a'
             ];
-            header("Location: ../views/usuarios/login.php");
+            header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
             exit;
         }
 
@@ -41,10 +41,10 @@ class AuthController
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $_SESSION['alert'] = [
                 'icon'  => 'error',
-                'title' => 'Correo inválido',
-                'text'  => 'Ingresa un correo electrónico válido'
+                'title' => 'Correo inv�lido',
+                'text'  => 'Ingresa un correo electr�nico v�lido'
             ];
-            header("Location: ../views/usuarios/login.php");
+            header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
             exit;
         }
 
@@ -59,27 +59,27 @@ class AuthController
             $_SESSION['alert'] = [
                 'icon'  => 'error',
                 'title' => 'Usuario no encontrado',
-                'text'  => 'El correo no está registrado o la cuenta está inactiva'
+                'text'  => 'El correo no est� registrado o la cuenta est� inactiva'
             ];
-            header("Location: ../views/usuarios/login.php");
+            header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
             exit;
         }
 
-        // Verificar contraseña
+        // Verificar contrase�a
         if (!password_verify($password, $usuario['password'])) {
             $_SESSION['alert'] = [
                 'icon'  => 'error',
-                'title' => 'Contraseña incorrecta',
-                'text'  => 'Verifica tus credenciales e inténtalo de nuevo'
+                'title' => 'Contrase�a incorrecta',
+                'text'  => 'Verifica tus credenciales e int�ntalo de nuevo'
             ];
-            header("Location: ../views/usuarios/login.php");
+            header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
             exit;
         }
 
-        // Regenerar sesión por seguridad
+        // Regenerar sesi�n por seguridad
         session_regenerate_id(true);
 
-        // Guardar datos de sesión
+        // Guardar datos de sesi�n
         $_SESSION['usuario'] = [
             'idUsuario' => $usuario['idUsuario'],
             'nombre'    => $usuario['nombre'],
@@ -87,23 +87,23 @@ class AuthController
             'rol'       => $usuario['nombreRol']  // viene del JOIN con Rol
         ];
 
-        // Redirigir según el rol
+        // Redirigir seg�n el rol
         switch ($usuario['nombreRol']) {
             case 'administrador':
-                header("Location: ../views/dashboard/admin.php");
+                header("Location: /CuantiTrabajoPrototipo/controllers/DashboardController.php");
                 exit;
 
             case 'secretaria':
-                header("Location: ../views/dashboard/admin.php");
+                header("Location: /CuantiTrabajoPrototipo/controllers/DashboardController.php");
                 exit;
 
             default:
                 $_SESSION['alert'] = [
                     'icon'  => 'error',
-                    'title' => 'Rol no válido',
+                    'title' => 'Rol no v�lido',
                     'text'  => 'No se pudo determinar el acceso del usuario'
                 ];
-                header("Location: ../views/usuarios/login.php");
+                header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
                 exit;
         }
     }
@@ -115,12 +115,12 @@ class AuthController
     {
         session_unset();
         session_destroy();
-        header("Location: ../views/usuarios/login.php");
+        header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
         exit;
     }
 }
 
-// ── Instanciar y ejecutar ──
+// -- Instanciar y ejecutar --
 $controller = new AuthController();
 $accion     = $_GET['accion'] ?? 'login';
 

@@ -1,29 +1,16 @@
 ﻿<?php
-session_start();
-if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
-    header("Location: ../usuarios/login.php");
+// ============================================================
+//  CuantiTrabajo — Vista: Actividades Laborales
+//  Archivo: views/dashboard/actividades.php
+//  NOTA: Renderizada por ActividadController.php?accion=index
+//  Variables inyectadas: $actividades, $tarifasVivas,
+//                        $trabajadores, $lotes, $titulo
+// ============================================================
+
+if (!isset($actividades)) {
+    header("Location: /CuantiTrabajoPrototipo/controllers/ActividadController.php");
     exit;
 }
-
-require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../../models/ActividadLaboral.php';
-require_once __DIR__ . '/../../models/Trabajador.php';
-require_once __DIR__ . '/../../models/Lote.php';
-
-$database        = new Database();
-$db              = $database->conectar();
-$model           = new ActividadLaboral($db);
-$trabajadorModel = new Trabajador($db);
-$loteModel       = new Lote($db);
-
-$actividades  = $model->obtenerActividadesCompletas();
-$tarifasVivas = $model->obtenerValoresActivos();
-$trabajadores = $trabajadorModel->obtenerTodos();
-$lotes        = $loteModel->obtenerTodos();
-
-$titulo = "Actividades Laborales";
-require_once __DIR__ . '/../Layouts/header.php';
-require_once __DIR__ . '/../Layouts/sidebar.php';
 ?>
 
 <?php if (isset($_SESSION['alert'])): ?>
@@ -40,11 +27,11 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 <?php unset($_SESSION['alert']); endif; ?>
 
-<div class="space-y-8">
+<div class="space-y-8 page-top-padding">
 
     <!-- Tarjetas resumen -->
     <?php
-        $total      = count($actividades);
+        $total       = count($actividades);
         $confirmadas = count(array_filter($actividades, fn($a) => $a['estadoConfirmacion'] === 'confirmado'));
         $pendientes  = count(array_filter($actividades, fn($a) => $a['estadoConfirmacion'] === 'pendiente'));
         $subtotalTotal = array_sum(array_column($actividades, 'subtotal'));
@@ -162,18 +149,18 @@ document.addEventListener('DOMContentLoaded', function () {
                                 class="px-2 py-1 rounded border text-[var(--primary)] border-[var(--primary)] hover:bg-[var(--primary-ultra)] transition text-xs" title="Editar">
                                 <i class="fas fa-pen"></i>
                             </button>
-                            <a href="../../controllers/ActividadController.php?accion=eliminarActividad&id=<?= $a['idActividadLaboral'] ?>"
+                            <a href="/CuantiTrabajoPrototipo/controllers/ActividadController.php?accion=eliminarActividad&id=<?= $a['idActividadLaboral'] ?>"
                                class="px-2 py-1 rounded border text-red-600 border-red-300 hover:bg-red-50 transition text-xs" title="Eliminar"
                                onclick="return confirmarEliminarActividad(event, this)">
                                 <i class="fas fa-trash"></i>
                             </a>
                             <?php if ($a['estadoConfirmacion'] === 'pendiente'): ?>
-                            <a href="../../controllers/ActividadController.php?accion=cambiarEstado&id=<?= $a['idActividadLaboral'] ?>&estado=confirmado"
+                            <a href="/CuantiTrabajoPrototipo/controllers/ActividadController.php?accion=cambiarEstado&id=<?= $a['idActividadLaboral'] ?>&estado=confirmado"
                                class="px-2 py-1 rounded border text-green-600 border-green-300 hover:bg-green-50 transition text-xs" title="Confirmar"
                                onclick="return confirmarAccion(event, this, 'confirmar')">
                                 <i class="fas fa-check"></i>
                             </a>
-                            <a href="../../controllers/ActividadController.php?accion=cambiarEstado&id=<?= $a['idActividadLaboral'] ?>&estado=rechazado"
+                            <a href="/CuantiTrabajoPrototipo/controllers/ActividadController.php?accion=cambiarEstado&id=<?= $a['idActividadLaboral'] ?>&estado=rechazado"
                                class="px-2 py-1 rounded border text-red-600 border-red-300 hover:bg-red-50 transition text-xs" title="Rechazar"
                                onclick="return confirmarAccion(event, this, 'rechazar')">
                                 <i class="fas fa-times"></i>
@@ -210,7 +197,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <i class="fas fa-times text-xl"></i>
             </button>
         </div>
-        <form action="../../controllers/ActividadController.php?accion=crearActividad" method="POST" class="p-6 space-y-4">
+        <form action="/CuantiTrabajoPrototipo/controllers/ActividadController.php?accion=crearActividad" method="POST" class="p-6 space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="md:col-span-2">
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Tipo / Tarifa vigente *</label>
@@ -268,9 +255,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     class="px-5 py-2 text-[var(--text-muted)] bg-[var(--border)] hover:bg-gray-200 rounded-lg transition font-semibold">
                     Cancelar
                 </button>
-                <button type="submit" class="btn-premium px-5 py-2 rounded-lg shadow">
-                    Guardar
-                </button>
+                <button type="submit" class="btn-premium px-5 py-2 rounded-lg shadow">Guardar</button>
             </div>
         </form>
     </div>
@@ -288,7 +273,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <i class="fas fa-times text-xl"></i>
             </button>
         </div>
-        <form action="../../controllers/ActividadController.php?accion=editarActividad" method="POST" class="p-6 space-y-4">
+        <form action="/CuantiTrabajoPrototipo/controllers/ActividadController.php?accion=editarActividad" method="POST" class="p-6 space-y-4">
             <input type="hidden" name="idActividadLaboral" id="edit_id">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="md:col-span-2">
@@ -347,9 +332,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     class="px-5 py-2 text-[var(--text-muted)] bg-[var(--border)] hover:bg-gray-200 rounded-lg transition font-semibold">
                     Cancelar
                 </button>
-                <button type="submit" class="btn-premium px-5 py-2 rounded-lg shadow">
-                    Actualizar
-                </button>
+                <button type="submit" class="btn-premium px-5 py-2 rounded-lg shadow">Actualizar</button>
             </div>
         </form>
     </div>
@@ -360,26 +343,23 @@ document.addEventListener('DOMContentLoaded', function () {
     function openModal(id)  { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    // Ajusta campos según unidad de medida
     function ajustarCamposPorUnidad(select, prefijo) {
         const opt     = select.options[select.selectedIndex];
         const unidad  = (opt.dataset.unidad || '').toLowerCase();
         const esDia   = unidad === 'dia';
 
-        const cantWrap   = document.getElementById(prefijo + '_cantidad_wrap');
-        const pasadaWrap = document.getElementById(prefijo + '_pasada_wrap');
-        const cantInput  = document.getElementById(prefijo + '_cantidad');
+        const cantWrap    = document.getElementById(prefijo + '_cantidad_wrap');
+        const pasadaWrap  = document.getElementById(prefijo + '_pasada_wrap');
+        const cantInput   = document.getElementById(prefijo + '_cantidad');
         const pasadaInput = document.getElementById(prefijo + '_pasada');
 
         if (esDia) {
-            // Dia: cantidad fija = 1, sin pasadas
             cantInput.value    = 1;
             cantInput.readOnly = true;
             cantInput.classList.add('bg-slate-50', 'text-slate-400', 'cursor-not-allowed');
             pasadaWrap.style.display = 'none';
             if (pasadaInput) { pasadaInput.value = ''; pasadaInput.removeAttribute('required'); }
         } else {
-            // Hectarea / Hora: campos normales
             cantInput.readOnly = false;
             cantInput.classList.remove('bg-slate-50', 'text-slate-400', 'cursor-not-allowed');
             if (cantInput.value == 1 && esDia === false) cantInput.value = '';
@@ -443,15 +423,9 @@ document.addEventListener('DOMContentLoaded', function () {
         return false;
     }
 
-    // Cerrar modal al hacer clic fuera
     document.querySelectorAll('.fixed.inset-0').forEach(modal => {
         modal.addEventListener('click', function(e) {
             if (e.target === this) closeModal(this.id);
         });
     });
-
-    // Activar tab desde URL
-    const tabParam = new URLSearchParams(window.location.search).get('tab');
 </script>
-
-<?php require_once __DIR__ . '/../Layouts/footer.php'; ?>

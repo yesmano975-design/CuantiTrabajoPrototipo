@@ -1,10 +1,10 @@
-<?php
+﻿<?php
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
 if (!isset($_SESSION['usuario'])) {
-    header("Location: ../usuarios/login.php");
+    header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
     exit;
 }
 
@@ -27,13 +27,13 @@ $titulo = $titulo ?? 'Dashboard';
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link rel="stylesheet" href="../../public/dashboard.css?v=<?= time() ?>">
-    <link rel="stylesheet" href="../../Styles/sidebar.css?v=<?= time() ?>">
-    <link rel="stylesheet" href="../../Styles/dashboard.css?v=<?= time() ?>">
+    <link rel="stylesheet" href="/CuantiTrabajoPrototipo/Styles/main.css?v=1.0">
+    <link rel="stylesheet" href="/CuantiTrabajoPrototipo/Styles/sidebar.css?v=1.0">
+    <link rel="stylesheet" href="/CuantiTrabajoPrototipo/Styles/dashboard.css?v=1.0">
     <style>
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { height: 100%; background: #f2f6f4; overflow: hidden; }
-        body { display: flex; }
+        html, body { height: 100%; background: #1B4332; overflow: hidden; }
+        body { display: flex; margin: 0; padding: 0; }
         .sidebar-premium { background: #1B4332 !important; }
     </style>
     <script>
@@ -44,5 +44,5 @@ $titulo = $titulo ?? 'Dashboard';
         })();
     </script>
 </head>
-<body style="margin:0;padding:0;background:#f2f6f4;">
+<body style="margin:0;padding:0;background:#1B4332;">
 <div style="display:flex;min-height:100vh;width:100%;background:#f2f6f4;margin:0;padding:0;">

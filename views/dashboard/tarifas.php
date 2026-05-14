@@ -1,23 +1,15 @@
 ﻿<?php
-session_start();
-if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
-    header("Location: ../usuarios/login.php");
+// ============================================================
+//  CuantiTrabajo — Vista: Tarifas y Valores
+//  Archivo: views/dashboard/tarifas.php
+//  NOTA: Renderizada por ActividadController.php?accion=tarifas
+//  Variables inyectadas: $tipos, $tarifas, $titulo
+// ============================================================
+
+if (!isset($tipos)) {
+    header("Location: /CuantiTrabajoPrototipo/controllers/ActividadController.php?accion=tarifas");
     exit;
 }
-
-require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../../models/ActividadLaboral.php';
-
-$database = new Database();
-$db       = $database->conectar();
-$model    = new ActividadLaboral($db);
-
-$tipos   = $model->obtenerTipos();
-$tarifas = $model->obtenerValoresConTipo();
-
-$titulo = "Tarifas y Valores";
-require_once __DIR__ . '/../Layouts/header.php';
-require_once __DIR__ . '/../Layouts/sidebar.php';
 ?>
 
 <?php if (isset($_SESSION['alert'])): ?>
@@ -34,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 <?php unset($_SESSION['alert']); endif; ?>
 
-<div class="space-y-8">
+<div class="space-y-8 page-top-padding">
 
     <!-- Tarjetas resumen -->
     <?php
@@ -66,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <i class="fas fa-plus-circle text-[var(--primary)] mr-2"></i>
             Agregar Tipo con <span class="text-[var(--primary)]">Tarifa</span>
         </h2>
-        <form action="../../controllers/ActividadController.php?accion=crearTipoConTarifa" method="POST">
+        <form action="/CuantiTrabajoPrototipo/controllers/ActividadController.php?accion=crearTipoConTarifa" method="POST">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Nombre *</label>
@@ -116,7 +108,6 @@ document.addEventListener('DOMContentLoaded', function () {
         <?php else: ?>
         <div class="space-y-3">
             <?php foreach ($tipos as $tp):
-                // Buscar tarifa activa de este tipo
                 $tarifaActiva = null;
                 foreach ($tarifas as $tv) {
                     if ($tv['idTipoActividad'] == $tp['idTipoActividad'] && $tv['estado'] === 'activo') {
@@ -152,7 +143,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <?php else: ?>
                     <span class="badge-inactive px-3 py-1 rounded-full text-xs font-semibold">Sin tarifa</span>
                     <?php endif; ?>
-                    <a href="../../controllers/ActividadController.php?accion=eliminarTipo&id=<?= $tp['idTipoActividad'] ?>"
+                    <a href="/CuantiTrabajoPrototipo/controllers/ActividadController.php?accion=eliminarTipo&id=<?= $tp['idTipoActividad'] ?>"
                        class="px-3 py-1.5 rounded-lg border text-red-500 border-red-200 hover:bg-red-50 transition text-xs"
                        onclick="return confirmarEliminar(event, this, '<?= htmlspecialchars(addslashes($tp['nombre'])) ?>')">
                         <i class="fas fa-trash"></i>
@@ -184,5 +175,3 @@ document.addEventListener('DOMContentLoaded', function () {
         return false;
     }
 </script>
-
-<?php require_once __DIR__ . '/../Layouts/footer.php'; ?>

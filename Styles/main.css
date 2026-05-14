@@ -119,15 +119,20 @@ h1, h2, h3, h4, h5, h6 {
 /* ── Topbar banner ── */
 .topbar-banner {
     background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-    color: var(--bg-white);
+    color: #ffffff;
     padding: 28px 32px;
-    margin: -32px -32px 32px -32px;
+    margin: 0 -32px 32px -32px;
     font-family: 'Outfit', sans-serif;
     font-weight: 800;
     text-transform: uppercase;
     font-size: 1.75rem;
     letter-spacing: 0.5px;
     box-shadow: 0 4px 12px rgba(27, 67, 50, 0.2);
+}
+
+/* Vistas sin banner: recuperan el padding-top */
+.page-top-padding {
+    padding-top: 32px;
 }
 
 /* ── Cards ── */
@@ -368,6 +373,17 @@ textarea:focus {
 /* Topbar banner — mantiene verde oscuro en dark mode */
 [data-theme="dark"] .topbar-banner {
     background: linear-gradient(135deg, #0d2b1e 0%, #1B4332 100%);
+}
+
+/* En dark mode el main también cambia para que no haya franja visible */
+[data-theme="dark"] main {
+    background: #0d2b1e !important;
+}
+
+/* Subtítulo del banner — siempre blanco semitransparente en ambos modos */
+.topbar-banner .topbar-sub,
+.topbar-banner [style*="color:rgba(255,255,255"] {
+    color: rgba(255, 255, 255, 0.75) !important;
 }
 
 /* Sidebar — se oscurece mas */

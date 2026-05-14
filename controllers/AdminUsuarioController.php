@@ -11,9 +11,9 @@ session_start();
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/Usuario.php';
 
-// ── Verificación de sesión y rol ──────────────────────────────
+// -- Verificación de sesión y rol ------------------------------
 if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
-    header("Location: ../views/usuarios/login.php");
+    header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
     exit;
 }
 
@@ -29,13 +29,31 @@ class AdminUsuarioController
     }
 
     // --------------------------------------------------------
+    // INDEX — carga datos y renderiza la vista de usuarios
+    // --------------------------------------------------------
+    public function index()
+    {
+        $usuarios    = $this->usuarioModel->obtenerTodos();
+        $roles       = $this->usuarioModel->obtenerRoles();
+        $admins      = array_filter($usuarios, fn($u) => $u['nombreRol'] === 'administrador');
+        $secretarias = array_filter($usuarios, fn($u) => $u['nombreRol'] === 'secretaria');
+        $activos     = array_filter($usuarios, fn($u) => $u['estado'] === 'activo');
+        $titulo      = "Usuarios del Sistema";
+
+        require_once __DIR__ . '/../views/Layouts/header.php';
+        require_once __DIR__ . '/../views/Layouts/sidebar.php';
+        require_once __DIR__ . '/../views/dashboard/usuarios.php';
+        require_once __DIR__ . '/../views/Layouts/footer.php';
+    }
+
+    // --------------------------------------------------------
     // CREAR usuario desde el panel admin
     // Campos: nombre, email, password, rol
     // --------------------------------------------------------
     public function crear()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header("Location: ../views/dashboard/admin.php");
+            header("Location: AdminUsuarioController.php");
             exit;
         }
 
@@ -46,13 +64,13 @@ class AdminUsuarioController
 
         if (empty($nombre) || empty($email) || empty($password) || !$idRol) {
             $this->setAlert('warning', 'Campos incompletos', 'Completa todos los campos obligatorios');
-            header("Location: ../views/dashboard/usuarios.php");
+            header("Location: AdminUsuarioController.php");
             exit;
         }
 
         if ($this->usuarioModel->existeCorreo($email)) {
             $this->setAlert('error', 'Correo existente', 'Este correo ya está registrado');
-            header("Location: ../views/dashboard/usuarios.php");
+            header("Location: AdminUsuarioController.php");
             exit;
         }
 
@@ -73,7 +91,7 @@ class AdminUsuarioController
             $this->setAlert('error', 'Error', $resultado);
         }
 
-        header("Location: ../views/dashboard/usuarios.php");
+        header("Location: AdminUsuarioController.php");
         exit;
     }
 
@@ -83,7 +101,7 @@ class AdminUsuarioController
     public function editar()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header("Location: ../views/dashboard/admin.php");
+            header("Location: AdminUsuarioController.php");
             exit;
         }
 
@@ -91,7 +109,7 @@ class AdminUsuarioController
 
         if (!$idUsuario) {
             $this->setAlert('error', 'Error', 'ID de usuario no proporcionado');
-            header("Location: ../views/dashboard/admin.php");
+            header("Location: AdminUsuarioController.php");
             exit;
         }
 
@@ -114,7 +132,7 @@ class AdminUsuarioController
             $this->setAlert('error', 'Error', $resultado);
         }
 
-        header("Location: ../views/dashboard/usuarios.php");
+        header("Location: AdminUsuarioController.php");
         exit;
     }
 
@@ -129,7 +147,7 @@ class AdminUsuarioController
 
         if ($idUsuario === null || $estadoActual === null) {
             $this->setAlert('error', 'Error', 'Parámetros no válidos');
-            header("Location: ../views/dashboard/admin.php");
+            header("Location: AdminUsuarioController.php");
             exit;
         }
 
@@ -142,11 +160,11 @@ class AdminUsuarioController
             $this->setAlert('error', 'Error', $resultado);
         }
 
-        header("Location: ../views/dashboard/usuarios.php");
+        header("Location: AdminUsuarioController.php");
         exit;
     }
 
-    // ── Helper de alertas ─────────────────────────────────────
+    // -- Helper de alertas -------------------------------------
     private function setAlert($icon, $title, $text)
     {
         $_SESSION['alert'] = [
@@ -157,11 +175,14 @@ class AdminUsuarioController
     }
 }
 
-// ── Instanciar y rutear ───────────────────────────────────────
+// -- Instanciar y rutear ---------------------------------------
 $controller = new AdminUsuarioController();
-$accion     = $_GET['accion'] ?? '';
+$accion     = $_GET['accion'] ?? 'index';
 
 switch ($accion) {
+    case 'index':
+        $controller->index();
+        break;
     case 'crear':
         $controller->crear();
         break;
@@ -172,7 +193,7 @@ switch ($accion) {
         $controller->toggleEstado();
         break;
     default:
-        header("Location: ../views/dashboard/admin.php");
-        exit;
+        $controller->index();
+        break;
 }
 ?>

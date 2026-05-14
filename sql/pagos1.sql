@@ -1,7 +1,3 @@
-CREATE DATABASE IF NOT EXISTS `pagos` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-USE `pagos`;
-
 SET FOREIGN_KEY_CHECKS = 0;
 
 CREATE TABLE IF NOT EXISTS `Rol` (
@@ -140,7 +136,7 @@ INSERT IGNORE INTO `Cargo` (nombre, descripcion) VALUES
   ('Fumigador',   'Aplicacion de pesticidas'),
   ('Regador',     'Gestion de sistemas de riego');
 
--- Admin inicial  contrasena: Admin2026*
+-- Admin inicial (cambiar contraseña después del primer login)
 INSERT IGNORE INTO `Usuario` (nombre, apellido, email, password, telefono, estado, idRol)
 VALUES ('Administrador', '', 'admin@cuantitrabajo.com',
         '$2y$10$X0qNb03p6tmwEwaBVqowgeAO0d4.qo3AdMsnVeLRi5zTsb2svYqWC',

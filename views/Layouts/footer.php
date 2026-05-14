@@ -1,9 +1,9 @@
-    </section><!-- /section -->
+﻿    </section><!-- /section -->
 </main><!-- /main -->
 </div><!-- /flex -->
 
 <script>
-// ── Dark Mode ─────────────────────────────────────────────────
+// â”€â”€ Dark Mode â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function toggleDarkMode() {
     const html = document.documentElement;
     const isDark = html.getAttribute('data-theme') === 'dark';
@@ -23,7 +23,7 @@ function updateDarkIcon(theme) {
     }
 }
 
-// Aplicar tema guardado al cargar — ANTES del render
+// Aplicar tema guardado al cargar â€” ANTES del render
 (function() {
     const saved = localStorage.getItem('theme') || 'light';
     document.documentElement.setAttribute('data-theme', saved);

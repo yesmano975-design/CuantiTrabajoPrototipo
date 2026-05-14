@@ -12,9 +12,9 @@ session_start();
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/Lote.php';
 
-// ── Verificación de sesión y rol ──────────────────────────────
+// -- Verificación de sesión y rol ------------------------------
 if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
-    header("Location: ../views/usuarios/login.php");
+    header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
     exit;
 }
 
@@ -30,13 +30,29 @@ class LoteController
     }
 
     // --------------------------------------------------------
+    // INDEX — carga datos y renderiza la vista
+    // --------------------------------------------------------
+    public function index()
+    {
+        $lotes          = $this->loteModel->obtenerTodos();
+        $totalLotes     = count($lotes);
+        $totalHectareas = array_sum(array_column($lotes, 'tamanoHectareas'));
+        $titulo         = "Gestión de Lotes";
+
+        require_once __DIR__ . '/../views/Layouts/header.php';
+        require_once __DIR__ . '/../views/Layouts/sidebar.php';
+        require_once __DIR__ . '/../views/dashboard/lotes.php';
+        require_once __DIR__ . '/../views/Layouts/footer.php';
+    }
+
+    // --------------------------------------------------------
     // CREAR lote
     // Campos: nombre, ubicacion, referencia, tamanioHectareas
     // --------------------------------------------------------
     public function crear()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header("Location: ../views/dashboard/lotes.php");
+            header("Location: LoteController.php");
             exit;
         }
 
@@ -47,19 +63,19 @@ class LoteController
 
         if (empty($nombre) || empty($referencia)) {
             $this->setAlert('warning', 'Campos incompletos', 'El nombre y la referencia son obligatorios');
-            header("Location: ../views/dashboard/lotes.php");
+            header("Location: LoteController.php");
             exit;
         }
 
         if (!is_numeric($tamanioHectareas) || $tamanioHectareas <= 0) {
             $this->setAlert('warning', 'Tamaño inválido', 'Ingresa un tamaño en hectáreas válido (mayor a 0)');
-            header("Location: ../views/dashboard/lotes.php");
+            header("Location: LoteController.php");
             exit;
         }
 
         if ($this->loteModel->existeReferencia($referencia)) {
             $this->setAlert('error', 'Referencia duplicada', 'Ya existe un lote con esa referencia');
-            header("Location: ../views/dashboard/lotes.php");
+            header("Location: LoteController.php");
             exit;
         }
 
@@ -78,7 +94,7 @@ class LoteController
             $this->setAlert('error', 'Error', $resultado);
         }
 
-        header("Location: ../views/dashboard/lotes.php");
+        header("Location: LoteController.php");
         exit;
     }
 
@@ -88,7 +104,7 @@ class LoteController
     public function editar()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header("Location: ../views/dashboard/lotes.php");
+            header("Location: LoteController.php");
             exit;
         }
 
@@ -100,25 +116,25 @@ class LoteController
 
         if (!$idLote) {
             $this->setAlert('error', 'Error', 'ID de lote no proporcionado');
-            header("Location: ../views/dashboard/lotes.php");
+            header("Location: LoteController.php");
             exit;
         }
 
         if (empty($nombre) || empty($referencia)) {
             $this->setAlert('warning', 'Campos incompletos', 'El nombre y la referencia son obligatorios');
-            header("Location: ../views/dashboard/lotes.php");
+            header("Location: LoteController.php");
             exit;
         }
 
         if (!is_numeric($tamanioHectareas) || $tamanioHectareas <= 0) {
             $this->setAlert('warning', 'Tamaño inválido', 'Ingresa un tamaño en hectáreas válido (mayor a 0)');
-            header("Location: ../views/dashboard/lotes.php");
+            header("Location: LoteController.php");
             exit;
         }
 
         if ($this->loteModel->existeReferencia($referencia, $idLote)) {
             $this->setAlert('error', 'Referencia duplicada', 'Ya existe otro lote con esa referencia');
-            header("Location: ../views/dashboard/lotes.php");
+            header("Location: LoteController.php");
             exit;
         }
 
@@ -137,7 +153,7 @@ class LoteController
             $this->setAlert('error', 'Error', $resultado);
         }
 
-        header("Location: ../views/dashboard/lotes.php");
+        header("Location: LoteController.php");
         exit;
     }
 
@@ -151,7 +167,7 @@ class LoteController
 
         if (!$idLote) {
             $this->setAlert('error', 'Error', 'ID de lote no válido');
-            header("Location: ../views/dashboard/lotes.php");
+            header("Location: LoteController.php");
             exit;
         }
 
@@ -163,11 +179,11 @@ class LoteController
             $this->setAlert('error', 'No se puede eliminar', $resultado);
         }
 
-        header("Location: ../views/dashboard/lotes.php");
+        header("Location: LoteController.php");
         exit;
     }
 
-    // ── Helper de alertas ─────────────────────────────────────
+    // -- Helper de alertas -------------------------------------
     private function setAlert($icon, $title, $text)
     {
         $_SESSION['alert'] = [
@@ -178,11 +194,14 @@ class LoteController
     }
 }
 
-// ── Instanciar y rutear ───────────────────────────────────────
+// -- Instanciar y rutear ---------------------------------------
 $controller = new LoteController();
-$accion     = $_GET['accion'] ?? '';
+$accion     = $_GET['accion'] ?? 'index';
 
 switch ($accion) {
+    case 'index':
+        $controller->index();
+        break;
     case 'crear':
         $controller->crear();
         break;
@@ -193,7 +212,7 @@ switch ($accion) {
         $controller->eliminar();
         break;
     default:
-        header("Location: ../views/dashboard/lotes.php");
-        exit;
+        $controller->index();
+        break;
 }
 ?>

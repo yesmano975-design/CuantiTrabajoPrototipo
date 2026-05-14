@@ -1,38 +1,20 @@
-<?php
+﻿<?php
 // ============================================================
-//  CuantiTrabajo — Vista: Gestión de Lotes
+//  CuantiTrabajo â€” Vista: Gestión de Lotes
 //  Archivo: views/dashboard/lotes.php
-//  Acceso: solo administrador
+//  NOTA: Renderizada por LoteController.php
+//  Variables inyectadas: $lotes, $totalLotes, $totalHectareas, $titulo
 // ============================================================
 
-session_start();
-
-if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
-    header("Location: ../usuarios/login.php");
+if (!isset($lotes)) {
+    header("Location: /CuantiTrabajoPrototipo/controllers/LoteController.php");
     exit;
 }
-
-require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../../models/Lote.php';
-
-$database  = new Database();
-$db        = $database->conectar();
-$loteModel = new Lote($db);
-$lotes     = $loteModel->obtenerTodos();
-
-// Totales para las tarjetas de resumen
-$totalLotes    = count($lotes);
-$totalHectareas = array_sum(array_column($lotes, 'tamanoHectareas'));
-
-$titulo = "Gestión de Lotes";
-
-require_once __DIR__ . '/../Layouts/header.php';
-require_once __DIR__ . '/../Layouts/sidebar.php';
 ?>
 
-<div class="space-y-8">
+<div class="space-y-8 page-top-padding">
 
-    <!-- ── Tarjetas de resumen ──────────────────────────────── -->
+    <!-- â”€â”€ Tarjetas de resumen â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="premium-card stat-card">
             <div>
@@ -54,7 +36,7 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
         </div>
     </div>
 
-    <!-- ── Tabla de Lotes ───────────────────────────────────── -->
+    <!-- â”€â”€ Tabla de Lotes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
     <div class="premium-card p-6">
         <div class="flex items-center justify-between mb-6">
             <h2 class="text-2xl font-bold text-[var(--text-dark)] font-['Outfit']">
@@ -114,7 +96,7 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
                                 <i class="fas fa-location-dot text-slate-400 mr-1"></i>
                                 <?= htmlspecialchars($l['ubicacion']) ?>
                             <?php else: ?>
-                                <span class="text-slate-300">—</span>
+                                <span class="text-slate-300">â€”</span>
                             <?php endif; ?>
                         </td>
                         <td class="p-4 text-right font-semibold text-[var(--primary)]">
@@ -127,7 +109,7 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
                                 title="Editar">
                                 <i class="fas fa-pen"></i>
                             </button>
-                            <a href="../../controllers/LoteController.php?accion=eliminar&id=<?= $l['idLote'] ?>"
+                            <a href="/CuantiTrabajoPrototipo/controllers/LoteController.php?accion=eliminar&id=<?= $l['idLote'] ?>"
                                class="px-3 py-1 rounded border text-red-600 border-red-300 hover:bg-red-50 transition"
                                title="Eliminar"
                                onclick="return confirmarEliminar(event, this, '<?= htmlspecialchars(addslashes($l['nombre'])) ?>')">
@@ -153,7 +135,7 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
 </div>
 
 
-<!-- ── MODAL: Registrar Lote ────────────────────────────────── -->
+<!-- â”€â”€ MODAL: Registrar Lote â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
 <div id="modalCrear" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
     <div class="premium-card w-full max-w-lg overflow-hidden">
         <div class="flex justify-between items-center p-6 border-b border-[var(--border)] bg-[var(--primary)] text-white">
@@ -164,59 +146,44 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
                 <i class="fas fa-times text-xl"></i>
             </button>
         </div>
-        <form action="../../controllers/LoteController.php?accion=crear" method="POST" class="p-6 space-y-4">
+        <form action="/CuantiTrabajoPrototipo/controllers/LoteController.php?accion=crear" method="POST" class="p-6 space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
                 <div class="md:col-span-2">
-                    <label class="block text-sm font-semibold text-slate-700 mb-1">
-                        Nombre del lote *
-                    </label>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Nombre del lote *</label>
                     <input type="text" name="nombre" required placeholder="Ej: Lote Norte A"
                         class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--primary)] outline-none">
                 </div>
-
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">
-                        Referencia *
-                        <span class="font-normal text-slate-400 text-xs">(código único)</span>
+                        Referencia * <span class="font-normal text-slate-400 text-xs">(código único)</span>
                     </label>
                     <input type="text" name="referencia" required placeholder="Ej: LT-001"
                         class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--primary)] outline-none">
                 </div>
-
                 <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1">
-                        Tamaño (hectáreas) *
-                    </label>
-                    <input type="number" name="tamanioHectareas" required
-                        min="0.01" step="0.01" placeholder="Ej: 12.50"
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Tamaño (hectáreas) *</label>
+                    <input type="number" name="tamanioHectareas" required min="0.01" step="0.01" placeholder="Ej: 12.50"
                         class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--primary)] outline-none">
                 </div>
-
                 <div class="md:col-span-2">
-                    <label class="block text-sm font-semibold text-slate-700 mb-1">
-                        Ubicación
-                    </label>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Ubicación</label>
                     <input type="text" name="ubicacion" placeholder="Ej: Vereda El Rosal, km 3"
                         class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--primary)] outline-none">
                 </div>
-
             </div>
             <div class="flex justify-end gap-3 pt-4 border-t mt-2">
                 <button type="button" onclick="closeModal('modalCrear')"
                     class="px-5 py-2 text-[var(--text-muted)] bg-[var(--border)] hover:bg-gray-200 rounded-lg transition font-semibold">
                     Cancelar
                 </button>
-                <button type="submit" class="btn-premium px-5 py-2 rounded-lg shadow">
-                    Guardar
-                </button>
+                <button type="submit" class="btn-premium px-5 py-2 rounded-lg shadow">Guardar</button>
             </div>
         </form>
     </div>
 </div>
 
 
-<!-- ── MODAL: Editar Lote ────────────────────────────────────── -->
+<!-- â”€â”€ MODAL: Editar Lote â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
 <div id="modalEditar" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
     <div class="premium-card w-full max-w-lg overflow-hidden">
         <div class="flex justify-between items-center p-6 border-b border-[var(--border)] bg-[var(--primary)] text-white">
@@ -227,47 +194,38 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
                 <i class="fas fa-times text-xl"></i>
             </button>
         </div>
-        <form action="../../controllers/LoteController.php?accion=editar" method="POST" class="p-6 space-y-4">
+        <form action="/CuantiTrabajoPrototipo/controllers/LoteController.php?accion=editar" method="POST" class="p-6 space-y-4">
             <input type="hidden" name="idLote" id="edit_idLote">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
                 <div class="md:col-span-2">
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Nombre del lote *</label>
                     <input type="text" name="nombre" id="edit_nombre" required
                         class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--primary)] outline-none">
                 </div>
-
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">
-                        Referencia *
-                        <span class="font-normal text-slate-400 text-xs">(código único)</span>
+                        Referencia * <span class="font-normal text-slate-400 text-xs">(código único)</span>
                     </label>
                     <input type="text" name="referencia" id="edit_referencia" required
                         class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--primary)] outline-none">
                 </div>
-
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Tamaño (hectáreas) *</label>
-                    <input type="number" name="tamanioHectareas" id="edit_tamanioHectareas" required
-                        min="0.01" step="0.01"
+                    <input type="number" name="tamanioHectareas" id="edit_tamanioHectareas" required min="0.01" step="0.01"
                         class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--primary)] outline-none">
                 </div>
-
                 <div class="md:col-span-2">
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Ubicación</label>
                     <input type="text" name="ubicacion" id="edit_ubicacion"
                         class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[var(--primary)] outline-none">
                 </div>
-
             </div>
             <div class="flex justify-end gap-3 pt-4 border-t mt-2">
                 <button type="button" onclick="closeModal('modalEditar')"
                     class="px-5 py-2 text-[var(--text-muted)] bg-[var(--border)] hover:bg-gray-200 rounded-lg transition font-semibold">
                     Cancelar
                 </button>
-                <button type="submit" class="btn-premium px-5 py-2 rounded-lg shadow">
-                    Actualizar
-                </button>
+                <button type="submit" class="btn-premium px-5 py-2 rounded-lg shadow">Actualizar</button>
             </div>
         </form>
     </div>
@@ -305,7 +263,6 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
         return false;
     }
 
-    // Buscador en tiempo real
     function filtrarTabla() {
         const filtro = document.getElementById('buscador').value.toLowerCase();
         document.querySelectorAll('#tablaLotes tbody tr').forEach(fila => {
@@ -313,12 +270,9 @@ require_once __DIR__ . '/../Layouts/sidebar.php';
         });
     }
 
-    // Cerrar modales al hacer clic fuera
     document.querySelectorAll('.fixed.inset-0').forEach(modal => {
         modal.addEventListener('click', function (e) {
             if (e.target === this) closeModal(this.id);
         });
     });
 </script>
-
-<?php require_once __DIR__ . '/../Layouts/footer.php'; ?>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 
 <head>
@@ -13,7 +13,7 @@
 
     <!-- CSS propio del proyecto -->
     <link rel="stylesheet" href="style.css?v=1.2">
-    <link rel="stylesheet" href="darkmode.css">
+    <link rel="stylesheet" href="../Styles/darkmode.css">
 
     <!-- Font Awesome (íconos) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">

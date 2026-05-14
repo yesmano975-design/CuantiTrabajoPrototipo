@@ -1,6 +1,6 @@
-﻿<?php
+<?php
 // ============================================================
-//  CuantiTrabajo — Controlador de Pagos
+//  CuantiTrabajo ? Controlador de Pagos
 //  Archivo: controllers/PagoController.php
 // ============================================================
 
@@ -10,7 +10,7 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/Pago.php';
 
 if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
-    header("Location: ../views/usuarios/login.php");
+    header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
     exit;
 }
 
@@ -23,6 +23,41 @@ class PagoController
         $database    = new Database();
         $db          = $database->conectar();
         $this->model = new Pago($db);
+    }
+
+    // --------------------------------------------------------
+    // INDEX ? carga datos y renderiza la vista de pagos
+    // --------------------------------------------------------
+    public function index()
+    {
+        $semanas  = $this->model->obtenerSemanasConActividades();
+        $historial = $this->model->obtenerHistorialPagos();
+
+        $lunesActual  = $_GET['lunes']  ?? ($semanas[0]['lunes']  ?? null);
+        $sabadoActual = $_GET['sabado'] ?? ($semanas[0]['sabado'] ?? null);
+
+        $resumenSemana = [];
+        if ($lunesActual && $sabadoActual) {
+            $resumenSemana = $this->model->obtenerResumenSemana($lunesActual, $sabadoActual);
+        }
+
+        // Pre-cargar detalles de actividades por trabajador para la vista
+        $detallesPorTrabajador = [];
+        foreach ($resumenSemana as $tr) {
+            $detallesPorTrabajador[$tr['idTrabajador']] = $this->model->obtenerActividadesTrabajadorSemana(
+                $tr['idTrabajador'], $lunesActual, $sabadoActual
+            );
+        }
+
+        $yaGenerado = ($lunesActual && $sabadoActual)
+            ? $this->model->existePagoSemana($lunesActual, $sabadoActual)
+            : false;
+
+        $titulo = "Gestion de Pagos";
+        require_once __DIR__ . '/../views/Layouts/header.php';
+        require_once __DIR__ . '/../views/Layouts/sidebar.php';
+        require_once __DIR__ . '/../views/dashboard/pagos.php';
+        require_once __DIR__ . '/../views/Layouts/footer.php';
     }
 
     public function generarPago()
@@ -73,19 +108,20 @@ class PagoController
 
     private function redirigir()
     {
-        header("Location: ../views/dashboard/pagos.php");
+        header("Location: PagoController.php");
         exit;
     }
 }
 
 $ctrl   = new PagoController();
-$accion = $_GET['accion'] ?? '';
+$accion = $_GET['accion'] ?? 'index';
 
 switch ($accion) {
+    case 'index':        $ctrl->index();        break;
     case 'generarPago':  $ctrl->generarPago();  break;
     case 'marcarPagado': $ctrl->marcarPagado(); break;
     default:
-        header("Location: ../views/dashboard/pagos.php");
-        exit;
+        $ctrl->index();
+        break;
 }
 ?>

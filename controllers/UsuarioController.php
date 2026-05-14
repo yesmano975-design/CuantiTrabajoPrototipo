@@ -16,7 +16,7 @@ class UsuarioController
     public function registrar()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header("Location: ../views/usuarios/registre.php");
+            header("Location: /CuantiTrabajoPrototipo/views/usuarios/registre.php");
             exit;
         }
 
@@ -29,7 +29,7 @@ class UsuarioController
         // Solo el administrador puede crear cuentas de 'administrador'.
         $rol = 'secretaria';
 
-        // ── Validaciones ──────────────────────────────────────
+        // -- Validaciones --------------------------------------
 
         if (empty($nombre) || empty($email) || empty($password)) {
             $_SESSION['alert'] = [
@@ -37,7 +37,7 @@ class UsuarioController
                 'title' => 'Campos incompletos',
                 'text'  => 'Debes completar todos los campos'
             ];
-            header("Location: ../views/usuarios/registre.php");
+            header("Location: /CuantiTrabajoPrototipo/views/usuarios/registre.php");
             exit;
         }
 
@@ -47,7 +47,7 @@ class UsuarioController
                 'title' => 'Correo inválido',
                 'text'  => 'Ingresa un correo electrónico válido'
             ];
-            header("Location: ../views/usuarios/registre.php");
+            header("Location: /CuantiTrabajoPrototipo/views/usuarios/registre.php");
             exit;
         }
 
@@ -57,11 +57,11 @@ class UsuarioController
                 'title' => 'Contraseña muy corta',
                 'text'  => 'La contraseña debe tener al menos 6 caracteres'
             ];
-            header("Location: ../views/usuarios/registre.php");
+            header("Location: /CuantiTrabajoPrototipo/views/usuarios/registre.php");
             exit;
         }
 
-        // ── Conectar y verificar si el correo ya existe ────────
+        // -- Conectar y verificar si el correo ya existe --------
 
         $database     = new Database();
         $db           = $database->conectar();
@@ -73,11 +73,11 @@ class UsuarioController
                 'title' => 'Correo ya registrado',
                 'text'  => 'Este correo ya tiene una cuenta en el sistema'
             ];
-            header("Location: ../views/usuarios/registre.php");
+            header("Location: /CuantiTrabajoPrototipo/views/usuarios/registre.php");
             exit;
         }
 
-        // ── Registrar ──────────────────────────────────────────
+        // -- Registrar ------------------------------------------
 
         $datos = [
             'nombre'   => $nombre,
@@ -96,7 +96,7 @@ class UsuarioController
                 'text'     => 'Tu cuenta fue creada. Ya puedes iniciar sesión.',
                 'redirect' => 'login.php'
             ];
-            header("Location: ../views/usuarios/registre.php");
+            header("Location: /CuantiTrabajoPrototipo/views/usuarios/registre.php");
             exit;
 
         } else {
@@ -105,13 +105,13 @@ class UsuarioController
                 'title' => 'Error al registrar',
                 'text'  => $resultado
             ];
-            header("Location: ../views/usuarios/registre.php");
+            header("Location: /CuantiTrabajoPrototipo/views/usuarios/registre.php");
             exit;
         }
     }
 }
 
-// ── Instanciar y ejecutar ──
+// -- Instanciar y ejecutar --
 $controller = new UsuarioController();
 $controller->registrar();
 ?>

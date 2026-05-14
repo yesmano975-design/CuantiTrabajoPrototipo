@@ -14,7 +14,7 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/ActividadLaboral.php';
 
 if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
-    header("Location: ../views/usuarios/login.php");
+    header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
     exit;
 }
 
@@ -27,6 +27,46 @@ class ActividadController
         $database    = new Database();
         $db          = $database->conectar();
         $this->model = new ActividadLaboral($db);
+    }
+
+    // --------------------------------------------------------
+    // INDEX — carga datos y renderiza la vista de actividades
+    // --------------------------------------------------------
+    public function index()
+    {
+        require_once __DIR__ . '/../models/Trabajador.php';
+        require_once __DIR__ . '/../models/Lote.php';
+
+        $database        = new Database();
+        $db              = $database->conectar();
+        $trabajadorModel = new Trabajador($db);
+        $loteModel       = new Lote($db);
+
+        $actividades  = $this->model->obtenerActividadesCompletas();
+        $tarifasVivas = $this->model->obtenerValoresActivos();
+        $trabajadores = $trabajadorModel->obtenerTodos();
+        $lotes        = $loteModel->obtenerTodos();
+        $titulo       = "Actividades Laborales";
+
+        require_once __DIR__ . '/../views/Layouts/header.php';
+        require_once __DIR__ . '/../views/Layouts/sidebar.php';
+        require_once __DIR__ . '/../views/dashboard/actividades.php';
+        require_once __DIR__ . '/../views/Layouts/footer.php';
+    }
+
+    // --------------------------------------------------------
+    // INDEX TARIFAS — carga datos y renderiza la vista de tarifas
+    // --------------------------------------------------------
+    public function indexTarifas()
+    {
+        $tipos   = $this->model->obtenerTipos();
+        $tarifas = $this->model->obtenerValoresConTipo();
+        $titulo  = "Tarifas y Valores";
+
+        require_once __DIR__ . '/../views/Layouts/header.php';
+        require_once __DIR__ . '/../views/Layouts/sidebar.php';
+        require_once __DIR__ . '/../views/dashboard/tarifas.php';
+        require_once __DIR__ . '/../views/Layouts/footer.php';
     }
 
     public function crearTipoConTarifa()
@@ -63,7 +103,7 @@ class ActividadController
         $this->redirigir('actividades');
     }
 
-    // ── TIPOS DE ACTIVIDAD ────────────────────────────────────
+    // -- TIPOS DE ACTIVIDAD ------------------------------------
 
     public function crearTipo()
     {
@@ -121,7 +161,7 @@ class ActividadController
         $this->redirigir('tipos');
     }
 
-    // ── VALORES / TARIFAS ─────────────────────────────────────
+    // -- VALORES / TARIFAS -------------------------------------
 
     public function crearValor()
     {
@@ -187,7 +227,7 @@ class ActividadController
         $this->redirigir('tarifas');
     }
 
-    // ── ACTIVIDADES LABORALES ─────────────────────────────────
+    // -- ACTIVIDADES LABORALES ---------------------------------
 
     public function crearActividad()
     {
@@ -209,7 +249,7 @@ class ActividadController
         $r = $this->model->registrarActividad(compact(
             'idValorActividad', 'idLote', 'idTrabajador',
             'fecha', 'cantidad', 'numeroPasada', 'observacion'
-        ));
+        ) + ['idUsuario' => $_SESSION['usuario']['idUsuario']]);
         $r === true
             ? $this->setAlert('success', 'Éxito', 'Actividad registrada correctamente')
             : $this->setAlert('error', 'Error', $r);
@@ -281,38 +321,41 @@ class ActividadController
         $this->redirigir('actividades');
     }
 
-    // ── Helpers ───────────────────────────────────────────────
+    // -- Helpers -----------------------------------------------
 
     private function setAlert($icon, $title, $text)
     {
         $_SESSION['alert'] = compact('icon', 'title', 'text');
     }
 
-    private function redirigir($tab = 'actividades')
+    private function redirigir($tab = 'index')
     {
-        header("Location: ../views/dashboard/actividades.php?tab={$tab}");
+        $accion = ($tab === 'actividades' || $tab === 'index') ? 'index' : $tab;
+        header("Location: ActividadController.php?accion={$accion}");
         exit;
     }
 }
 
-// ── Ruteo ─────────────────────────────────────────────────────
+// -- Ruteo -----------------------------------------------------
 $ctrl   = new ActividadController();
-$accion = $_GET['accion'] ?? '';
+$accion = $_GET['accion'] ?? 'index';
 
 switch ($accion) {
+    case 'index':           $ctrl->index();              break;
+    case 'tarifas':         $ctrl->indexTarifas();       break;
     case 'crearTipoConTarifa': $ctrl->crearTipoConTarifa(); break;
-    case 'crearTipo':       $ctrl->crearTipo();       break;
-    case 'editarTipo':      $ctrl->editarTipo();      break;
-    case 'eliminarTipo':    $ctrl->eliminarTipo();    break;
-    case 'crearValor':      $ctrl->crearValor();      break;
-    case 'editarValor':     $ctrl->editarValor();     break;
-    case 'eliminarValor':   $ctrl->eliminarValor();   break;
+    case 'crearTipo':       $ctrl->crearTipo();          break;
+    case 'editarTipo':      $ctrl->editarTipo();         break;
+    case 'eliminarTipo':    $ctrl->eliminarTipo();       break;
+    case 'crearValor':      $ctrl->crearValor();         break;
+    case 'editarValor':     $ctrl->editarValor();        break;
+    case 'eliminarValor':   $ctrl->eliminarValor();      break;
     case 'eliminarActividad': $ctrl->eliminarActividad(); break;
-    case 'crearActividad':  $ctrl->crearActividad();  break;
-    case 'editarActividad': $ctrl->editarActividad(); break;
-    case 'cambiarEstado':   $ctrl->cambiarEstado();   break;
+    case 'crearActividad':  $ctrl->crearActividad();     break;
+    case 'editarActividad': $ctrl->editarActividad();    break;
+    case 'cambiarEstado':   $ctrl->cambiarEstado();      break;
     default:
-        header("Location: ../views/dashboard/actividades.php");
-        exit;
+        $ctrl->index();
+        break;
 }
 ?>
