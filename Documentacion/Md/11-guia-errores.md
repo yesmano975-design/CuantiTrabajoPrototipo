@@ -427,3 +427,226 @@ Si algo deja de funcionar, revisar en este orden:
 5. ¿La BD tiene los datos base (Rol, Cargo, al menos un usuario admin)?
 6. ¿`session_start()` está al inicio de cada controlador?
 7. ¿La clave de sesión es exactamente `$_SESSION['usuario']['rol']`?
+
+---
+
+## ROL SECRETARIA
+
+### Síntoma: La secretaria ve "Acceso denegado" o redirige al login al entrar a cualquier módulo
+**Causa probable:** Los controladores fueron revertidos a solo permitir `administrador`.
+
+**Verificar en `DashboardController.php`, `TrabajadorController.php`, `LoteController.php`, `ActividadController.php`, `PagoController.php`:**
+```php
+// DEBE ser así (permite ambos roles):
+$rolesPermitidos = ['administrador', 'secretaria'];
+if (!isset($_SESSION['usuario']) || !in_array($_SESSION['usuario']['rol'], $rolesPermitidos)) {
+
+// MAL (bloquea a secretaria):
+if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
+```
+
+---
+
+### Síntoma: La secretaria ve Tarifas o Usuarios en el sidebar aunque no debería
+**Causa probable:** El sidebar fue modificado para mostrar todos los links sin verificar el rol.
+
+**Verificar en `views/Layouts/sidebar.php`:**
+```php
+// Tarifas y Usuarios SOLO deben aparecer dentro del bloque de administrador
+<?php if ($rol === 'administrador'): ?>
+    <a href=".../ActividadController.php?accion=tarifas">Tarifas y Valores</a>
+    <a href=".../AdminUsuarioController.php">Usuarios del Sistema</a>
+<?php endif; ?>
+
+// MAL: si estos links están fuera del if, los ve todo el mundo
+```
+
+---
+
+### Síntoma: La secretaria puede acceder a Tarifas por URL directa
+**Causa probable:** `indexTarifas()` en `ActividadController.php` perdió su verificación de rol.
+
+**Verificar en `controllers/ActividadController.php` método `indexTarifas()`:**
+```php
+public function indexTarifas()
+{
+    // DEBE tener esta verificación al inicio
+    if ($_SESSION['usuario']['rol'] !== 'administrador') {
+        header("Location: /CuantiTrabajoPrototipo/controllers/ActividadController.php");
+        exit;
+    }
+    ...
+}
+```
+
+---
+
+### Síntoma: El sidebar muestra "Administrador" para todos los roles
+**Causa probable:** El subtítulo del sidebar fue hardcodeado en vez de ser dinámico.
+
+**Verificar en `views/Layouts/sidebar.php`:**
+```php
+// DEBE ser dinámico:
+<div><?= ucfirst(htmlspecialchars($rol)) ?></div>
+
+// MAL (hardcodeado):
+<div>Administrador</div>
+```
+
+---
+
+## MODELOS — SABOTAJES EN QUERIES
+
+### Síntoma: Los datos se guardan pero no aparecen en la tabla
+**Causa probable:** El ORDER BY fue cambiado a un campo que no existe, o se agregó un WHERE que filtra todo.
+
+**Verificar en el modelo correspondiente que el SELECT no tenga:**
+```sql
+-- Filtros extra que no deberían estar:
+WHERE estado = 'inactivo'   -- mostraría solo inactivos
+WHERE 1 = 0                 -- no retorna nada nunca
+LIMIT 0                     -- no retorna nada nunca
+ORDER BY campoQueNoExiste   -- causa error silencioso
+```
+
+---
+
+### Síntoma: Al guardar un registro, siempre retorna error aunque los datos son correctos
+**Causa probable:** El método del modelo fue modificado para siempre retornar un string de error.
+
+**Verificar que el método termine con `return true` en el bloque try:**
+```php
+public function registrar($datos)
+{
+    try {
+        $stmt = $this->conn->prepare(...);
+        $stmt->execute();
+        return true; // DEBE existir este return true
+    } catch (Exception $e) {
+        return "Error: " . $e->getMessage();
+    }
+    // MAL: si falta el return true, PHP retorna null y el controlador lo trata como error
+}
+```
+
+---
+
+### Síntoma: `bindParam` no funciona — los valores no se insertan correctamente
+**Causa probable:** Los nombres de los parámetros en el SQL no coinciden con los del `bindParam`.
+
+**Verificar que coincidan exactamente:**
+```php
+$sql = "INSERT INTO Trabajador (nombre, documento) VALUES (:nombre, :documento)";
+$stmt->bindParam(':nombre',    $datos['nombre']);    // DEBE coincidir con :nombre
+$stmt->bindParam(':documento', $datos['documento']); // DEBE coincidir con :documento
+
+// MAL: si el SQL dice :nom pero el bindParam dice ':nombre' → falla silenciosamente
+```
+
+---
+
+## CONTROLADORES — SABOTAJES EN EL RUTEO
+
+### Síntoma: Un botón de acción (crear, editar, eliminar) no hace nada
+**Causa probable:** El `case` correspondiente fue eliminado del `switch` al final del controlador.
+
+**Verificar el switch al final de cada controlador. Ejemplo en `TrabajadorController.php`:**
+```php
+switch ($accion) {
+    case 'index':       $controller->index();       break; // DEBE existir
+    case 'crear':       $controller->crear();       break; // DEBE existir
+    case 'editar':      $controller->editar();      break; // DEBE existir
+    case 'toggleEstado':$controller->toggleEstado();break; // DEBE existir
+    default:            $controller->index();       break;
+}
+```
+
+---
+
+### Síntoma: Al hacer una acción, redirige a una página incorrecta
+**Causa probable:** Los `header("Location: ...")` dentro de los métodos fueron cambiados.
+
+**Verificar que los redirects apunten al propio controlador:**
+```php
+// TrabajadorController — DEBE redirigir a sí mismo
+header("Location: TrabajadorController.php");
+
+// LoteController — DEBE redirigir a sí mismo
+header("Location: LoteController.php");
+
+// ActividadController — DEBE redirigir a sí mismo
+header("Location: ActividadController.php?accion=index");
+
+// MAL: si redirige a una vista directamente
+header("Location: ../views/dashboard/trabajadores.php"); // ← rompe el MVC
+```
+
+---
+
+## VISTAS — SABOTAJES EN FORMULARIOS
+
+### Síntoma: El modal de crear/editar no envía datos al controlador
+**Causa probable:** El `action` del formulario fue cambiado o el `method="POST"` fue eliminado.
+
+**Verificar en cada vista del dashboard que los formularios tengan:**
+```html
+<!-- Trabajadores -->
+<form action="/CuantiTrabajoPrototipo/controllers/TrabajadorController.php?accion=crear" method="POST">
+
+<!-- Lotes -->
+<form action="/CuantiTrabajoPrototipo/controllers/LoteController.php?accion=crear" method="POST">
+
+<!-- Actividades -->
+<form action="/CuantiTrabajoPrototipo/controllers/ActividadController.php?accion=crearActividad" method="POST">
+
+<!-- Usuarios -->
+<form action="/CuantiTrabajoPrototipo/controllers/AdminUsuarioController.php?accion=crear" method="POST">
+```
+
+---
+
+### Síntoma: Los campos del modal de edición aparecen vacíos
+**Causa probable:** La función `openEditModal()` en el JavaScript fue modificada.
+
+**Verificar en la vista correspondiente que la función asigne todos los campos:**
+```javascript
+// Ejemplo en trabajadores.php — DEBE asignar todos los campos
+function openEditModal(t) {
+    document.getElementById('edit_idTrabajador').value = t.idTrabajador; // DEBE estar
+    document.getElementById('edit_nombre').value       = t.nombre;       // DEBE estar
+    document.getElementById('edit_documento').value    = t.documento;    // DEBE estar
+    document.getElementById('edit_telefono').value     = t.telefono  ?? '';
+    document.getElementById('edit_correo').value       = t.correo    ?? '';
+    document.getElementById('edit_idCargo').value      = t.idCargo   ?? '';
+    openModal('modalEditar'); // DEBE llamar a openModal al final
+}
+```
+
+---
+
+### Síntoma: Los modales no abren o no cierran
+**Causa probable:** Las funciones `openModal`/`closeModal` fueron eliminadas o renombradas.
+
+**Verificar en cualquier vista del dashboard:**
+```javascript
+// DEBEN existir estas dos funciones exactamente con estos nombres
+function openModal(id)  { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+```
+
+---
+
+## CHECKLIST RÁPIDO
+
+Si algo deja de funcionar, revisar en este orden:
+
+1. ¿El `action` del formulario apunta al controlador correcto?
+2. ¿El `switch($accion)` en el controlador tiene el `case` correspondiente?
+3. ¿El método del modelo retorna `return true` en el bloque try?
+4. ¿Las rutas de CSS/imágenes son absolutas (`/CuantiTrabajoPrototipo/...`)?
+5. ¿La BD tiene los datos base (Rol, Cargo, al menos un usuario admin)?
+6. ¿`session_start()` está al inicio de cada controlador?
+7. ¿La clave de sesión es exactamente `$_SESSION['usuario']['rol']`?
+8. ¿Los controladores de secretaria usan `in_array()` en vez de `!== 'administrador'`?
+9. ¿El sidebar tiene el bloque `<?php if ($rol === 'secretaria'):` con los 5 módulos?
+10. ¿`openModal` y `closeModal` existen en las vistas con esos nombres exactos?
