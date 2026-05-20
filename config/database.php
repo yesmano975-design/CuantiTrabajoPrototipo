@@ -31,8 +31,9 @@ class Database
             $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
         } catch (PDOException $e) {
-            // En producción puedes redirigir a una vista de error en lugar de mostrarlo
-            die("Error de conexión: " . $e->getMessage());
+            // Loguear el error sin exponerlo al usuario
+            error_log("DB Error: " . $e->getMessage());
+            die("Error de conexión con la base de datos. Contacta al administrador.");
         }
 
         return $this->conn;

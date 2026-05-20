@@ -119,6 +119,6 @@ if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrad
 | idRol | Nombre | Acceso |
 |-------|--------|--------|
 | 1 | `administrador` | Acceso total a todos los módulos |
-| 2 | `secretaria` | Acceso limitado (Trabajadores y Actividades en sidebar) |
+| 2 | `secretaria` | Dashboard, Trabajadores, Lotes, Actividades, Pagos |
 
-> Nota: actualmente todos los controladores del dashboard requieren rol `administrador`. El rol `secretaria` tiene visibilidad en el sidebar pero los controladores bloquean el acceso. Es una mejora pendiente.
+> Tarifas y Valores y Usuarios del Sistema son exclusivos del administrador.

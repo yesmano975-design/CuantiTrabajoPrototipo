@@ -2,10 +2,8 @@
 // ============================================================
 //  CuantiTrabajo — Controlador de Actividades Laborales
 //  Archivo: controllers/ActividadController.php
-//  Acciones: crearTipo | editarTipo | eliminarTipo
-//            crearValor | editarValor | eliminarValor
-//            crearActividad | editarActividad | cambiarEstado
-//  Acceso: solo administrador
+//  Acceso: administrador y secretaria
+//  Nota: tarifas (indexTarifas) solo para administrador
 // ============================================================
 
 session_start();
@@ -13,7 +11,8 @@ session_start();
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/ActividadLaboral.php';
 
-if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
+$rolesPermitidos = ['administrador', 'secretaria'];
+if (!isset($_SESSION['usuario']) || !in_array($_SESSION['usuario']['rol'], $rolesPermitidos)) {
     header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
     exit;
 }
@@ -55,10 +54,14 @@ class ActividadController
     }
 
     // --------------------------------------------------------
-    // INDEX TARIFAS — carga datos y renderiza la vista de tarifas
+    // INDEX TARIFAS — solo administrador
     // --------------------------------------------------------
     public function indexTarifas()
     {
+        if ($_SESSION['usuario']['rol'] !== 'administrador') {
+            header("Location: /CuantiTrabajoPrototipo/controllers/ActividadController.php");
+            exit;
+        }
         $tipos   = $this->model->obtenerTipos();
         $tarifas = $this->model->obtenerValoresConTipo();
         $titulo  = "Tarifas y Valores";

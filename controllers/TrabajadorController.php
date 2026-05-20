@@ -2,9 +2,7 @@
 // ============================================================
 //  CuantiTrabajo — Controlador de Gestión de Trabajadores
 //  Archivo: controllers/TrabajadorController.php
-//  Descripción: CRUD de trabajadores de campo.
-//  Acciones: crear | editar | toggleEstado
-//  Acceso: solo administrador
+//  Acceso: administrador y secretaria
 // ============================================================
 
 session_start();
@@ -12,8 +10,8 @@ session_start();
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/Trabajador.php';
 
-// -- Verificación de sesión y rol ------------------------------
-if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
+$rolesPermitidos = ['administrador', 'secretaria'];
+if (!isset($_SESSION['usuario']) || !in_array($_SESSION['usuario']['rol'], $rolesPermitidos)) {
     header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
     exit;
 }

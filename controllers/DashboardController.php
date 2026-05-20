@@ -1,17 +1,16 @@
 <?php
 // ============================================================
-//  CuantiTrabajo — Controlador del Dashboard Administrador
+//  CuantiTrabajo — Controlador del Dashboard
 //  Archivo: controllers/DashboardController.php
-//  Descripción: Carga todas las métricas del panel principal
-//               y renderiza la vista admin.php
-//  Acceso: solo administrador
+//  Acceso: administrador y secretaria
 // ============================================================
 
 session_start();
 
 require_once __DIR__ . '/../config/database.php';
 
-if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
+$rolesPermitidos = ['administrador', 'secretaria'];
+if (!isset($_SESSION['usuario']) || !in_array($_SESSION['usuario']['rol'], $rolesPermitidos)) {
     header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
     exit;
 }

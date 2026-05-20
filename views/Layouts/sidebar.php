@@ -18,7 +18,7 @@ function sidebarActive(string $controlador, string $scriptActual): string {
             <img src="/CuantiTrabajoPrototipo/img/Logo_B.png" alt="CuantiTrabajo" style="height:40px;">
             <div>
                 <div style="font-size:1.05rem;font-weight:800;color:#ffffff;font-family:'Outfit',sans-serif;line-height:1.2;">CuantiTrabajo</div>
-                <div style="font-size:0.7rem;color:rgba(216,243,220,0.65);">Administrador</div>
+                <div style="font-size:0.7rem;color:rgba(216,243,220,0.65);"><?= ucfirst(htmlspecialchars($rol)) ?></div>
             </div>
         </div>
     </div>
@@ -75,10 +75,20 @@ function sidebarActive(string $controlador, string $scriptActual): string {
                     <i class="fas fa-users"></i>
                     <span>Trabajadores</span>
                 </a>
+                <a href="/CuantiTrabajoPrototipo/controllers/LoteController.php"
+                   class="flex items-center gap-3 px-4 py-3 rounded-lg sidebar-link <?= sidebarActive('LoteController.php', $scriptActual) ?>">
+                    <i class="fas fa-map"></i>
+                    <span>Lotes</span>
+                </a>
                 <a href="/CuantiTrabajoPrototipo/controllers/ActividadController.php"
                    class="flex items-center gap-3 px-4 py-3 rounded-lg sidebar-link <?= sidebarActive('ActividadController.php', $scriptActual) ?>">
-                    <i class="fas fa-chart-line"></i>
-                    <span>Actividades</span>
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Actividades Laborales</span>
+                </a>
+                <a href="/CuantiTrabajoPrototipo/controllers/PagoController.php"
+                   class="flex items-center gap-3 px-4 py-3 rounded-lg sidebar-link <?= sidebarActive('PagoController.php', $scriptActual) ?>">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Gestión de Pagos</span>
                 </a>
             <?php endif; ?>
         </nav>

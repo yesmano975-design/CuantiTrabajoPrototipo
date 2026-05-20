@@ -48,15 +48,34 @@ GET /controllers/AuthController.php?accion=logout
 
 ## Protección de controladores
 
-Todos los controladores del dashboard verifican al inicio:
+Los controladores con acceso compartido usan `in_array()`:
 
 ```php
-session_start();
+$rolesPermitidos = ['administrador', 'secretaria'];
+if (!isset($_SESSION['usuario']) || !in_array($_SESSION['usuario']['rol'], $rolesPermitidos)) {
+    header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
+    exit;
+}
+```
+
+Los exclusivos del administrador siguen con comparación directa:
+
+```php
 if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
     header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
     exit;
 }
 ```
+
+| Controlador | Roles permitidos |
+|-------------|-----------------|
+| `DashboardController` | administrador, secretaria |
+| `TrabajadorController` | administrador, secretaria |
+| `LoteController` | administrador, secretaria |
+| `ActividadController` (actividades) | administrador, secretaria |
+| `ActividadController` (tarifas) | solo administrador |
+| `PagoController` | administrador, secretaria |
+| `AdminUsuarioController` | solo administrador |
 
 El `header.php` también verifica sesión activa como segunda capa:
 

@@ -9,7 +9,7 @@ session_start();
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/Pago.php';
 
-if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] !== 'administrador') {
+if (!isset($_SESSION['usuario']) || !in_array($_SESSION['usuario']['rol'], ['administrador', 'secretaria'])) {
     header("Location: /CuantiTrabajoPrototipo/views/usuarios/login.php");
     exit;
 }

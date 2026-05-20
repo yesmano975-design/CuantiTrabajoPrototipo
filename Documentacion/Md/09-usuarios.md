@@ -36,10 +36,10 @@ Registro público. Sin restricción de rol.
 
 ## Roles
 
-| idRol | Nombre | Descripción |
-|-------|--------|-------------|
-| 1 | `administrador` | Acceso total al sistema |
-| 2 | `secretaria` | Acceso limitado (registro público) |
+| idRol | Nombre | Módulos accesibles |
+|-------|--------|--------------------|
+| 1 | `administrador` | Dashboard, Trabajadores, Lotes, Actividades, Pagos, Tarifas, Usuarios |
+| 2 | `secretaria` | Dashboard, Trabajadores, Lotes, Actividades, Pagos |
 
 ## Seguridad de contraseñas
 
